@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
 WEB = ROOT / "web"
 SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
-ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes")}
+ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario")}
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
@@ -330,10 +330,13 @@ def asamblea_page() -> str:
     com = read_csv(ASAMBLEA["comisiones"])
     asi = read_csv(ASAMBLEA["asistencia"])
     comp = read_csv(ASAMBLEA["componentes"])
+    inv = read_csv(ASAMBLEA["inventario"])
     cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
     body = f"""
 <section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
 <div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
+<h2>Qué hay disponible</h2>
+{f'<p class="muted">Sin inventario.</p>' if not inv else table(inv, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Nota")])}
 <h2>Decisiones e iniciativas</h2>
 {f'<p class="muted">Aún no hay filas.</p>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("estado","Estado"),("resultado","Resultado")])}
 <h2>Gastos de decisiones</h2>
