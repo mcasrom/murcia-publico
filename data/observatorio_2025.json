@@ -1,0 +1,71 @@
+{
+  "year": 2025,
+  "territory": "Región de Murcia",
+  "source": "INE · Encuesta de Condiciones de Vida y Tablas de Mortalidad",
+  "status": "interno; pendiente de ficha metodológica y revisión",
+  "indicators": {
+    "arope": {
+      "label": "Tasa AROPE",
+      "murcia": 32.8,
+      "national": 25.5,
+      "gap_pp": 7.3,
+      "rank": 5,
+      "n_territories": 19,
+      "table": 29288,
+      "sha256": "58f19b3d08c77e4225bcecc4f6d13165768a0f4fa7df4f0d9d94b2b4bfa22adf",
+      "unit": "%"
+    },
+    "carencia": {
+      "label": "Carencia material y social",
+      "murcia": 19.1,
+      "national": 15.4,
+      "gap_pp": 3.7,
+      "rank": 5,
+      "n_territories": 19,
+      "table": 68033,
+      "sha256": "83abe9883970b6fcb0d7b2eeabf6274c15026d2c9ecf8a5310d47cd0c214b908",
+      "unit": "%"
+    },
+    "renta": {
+      "label": "Renta neta media por persona",
+      "murcia": 12554.0,
+      "national": 15620.0,
+      "gap_eur": -3066.0,
+      "gap_pct": -19.6,
+      "rank": 19,
+      "n_territories": 19,
+      "table": 49145,
+      "sha256": "f8a8c3568b8cf0ec3b89b9effc8af039eb62c0e9c8c8c1606d44ad0543f700dc",
+      "unit": "euros"
+    },
+    "s80_s20": {
+      "label": "Desigualdad S80/S20",
+      "murcia": 5.1,
+      "national": 5.2,
+      "gap": -0.1,
+      "rank": 8,
+      "n_territories": 19,
+      "table": 76846,
+      "sha256": "40a3adac87314a81193db78183285a492eaa7eb6205060f3dcf86514496a547c",
+      "unit": "ratio"
+    },
+    "esperanza_vida": {
+      "label": "Esperanza de vida al nacer",
+      "murcia": 83.348583,
+      "national": 84.052585,
+      "gap_years": -0.703,
+      "rank": 15,
+      "n_territories": 19,
+      "table": 67234,
+      "national_table": 67233,
+      "sha256": "592a50a3b2eaac9f7789d6e94cd31b3249479644c74e5aad299b9a2abea1e287",
+      "unit": "años"
+    }
+  },
+  "limits": [
+    "Datos INE del último año disponible, no una serie completa validada.",
+    "Las 19 unidades incluyen Ceuta y Melilla; no son solo CCAA.",
+    "No se construye un índice global ni se suman porcentajes.",
+    "El ranking es descriptivo; no implica causalidad ni atribución política."
+  ]
+}
