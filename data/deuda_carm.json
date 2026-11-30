@@ -1,0 +1,16 @@
+{
+  "source": "CARM · deuda pública y endeudamiento por habitante",
+  "deuda_meur_2026": 14168.436,
+  "deuda_meur_2025": 14018.829,
+  "deuda_por_habitante_2025": 8740,
+  "urls": {
+    "deuda": "https://datosabiertos.carm.es/odata/Economia/be1309_deuda.csv",
+    "deuda_pib": "https://datosabiertos.carm.es/odata/Economia/be1310_deuda-PIB.csv",
+    "deuda_habitante": "https://datosabiertos.carm.es/odata/transparencia/ECONO_DeudaAnual_importe_habitante.csv"
+  },
+  "limits": [
+    "Deuda anual de la CARM; no es deuda consolidada de todas las administraciones.",
+    "No se mezcla con el presupuesto de gastos 2023.",
+    "El dato de 2026 es el último publicado y puede ser provisional."
+  ]
+}
