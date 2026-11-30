@@ -1,0 +1,23 @@
+id,ambito,indicador,fuente,fuente_url,comparabilidad,serie,estado,motivo
+salud-esperanza-vida,Salud,Esperanza de vida al nacer,INE,https://www.ine.es/,Sí,Sí,seleccionado,Resultado de salud y serie comparable
+salud-medicos-1000,Salud,Médicos por 1.000 habitantes,INE / SNS,https://www.ine.es/,Sí,Sí,seleccionado,Recursos sanitarios; separar primaria/especializada
+salud-camas-1000,Salud,Camas hospitalarias por 1.000 habitantes,INE / SNS,https://www.ine.es/,Sí,Sí,seleccionado,Recursos; no confundir instaladas/funcionantes
+salud-gasto-hab,Salud,Gasto sanitario público por habitante,MSCBS,https://www.sanidad.gob.es/,Sí,Sí,seleccionado,Recursos; deflactar en serie
+edu-abandono-temprano,Educación,Abandono educativo temprano,INE / EPA,https://www.ine.es/,Sí,Sí,seleccionado,Resultado educativo; comparación EPA
+edu-gasto-alumno,Educación,Gasto público educativo por alumno,MEFP,https://www.educacionyfp.gob.es/,Sí,Sí,seleccionado,Recursos; definir etapa
+edu-escolarizacion-0-3,Educación,Escolarización de 0 a 3 años,MEFP / INE,https://www.educacionyfp.gob.es/,Sí,Sí,seleccionado,Cobertura; revisar denominador
+pobreza-arope,Protección social,Tasa AROPE,INE / ECV,https://www.ine.es/,Sí,Sí,seleccionado,Resultado social principal
+pobreza-carencia,Protección social,Carencia material y social severa,INE / ECV,https://www.ine.es/,Sí,Sí,seleccionado,No confundir con AROPE
+pobreza-renta-hogar,Protección social,Renta media por hogar,INE / ADRH,https://www.ine.es/,Parcial,Sí,seleccionado,Revisar ámbito y año
+dependencia-beneficiarios,Protección social,Personas beneficiarias de dependencia,IMSERSO / CARM,https://imserso.es/,Sí,Sí,seleccionado,Cobertura; separar grado/prestación
+cuentas-gasto-hab,Cuentas,Gasto público por habitante,IGAE / CKAN,https://datosabiertos.regiondemurcia.es/,Sí,Sí,seleccionado,"Dimensión explicativa, no bienestar"
+salud-espera-quirurgica,Salud,Demora media quirúrgica,SISLE / SMS,,Sí,Sí,descartado_mvp,Fuente bloqueada; no prometer lista de espera
+dependencia-espera,Protección social,Lista de espera de dependencia,IMSERSO / CARM,,Sí,Sí,descartado_mvp,Fuente pendiente; no usar prensa
+edu-pisa,Educación,Resultados PISA,OCDE / INE,https://www.ine.es/,Sí,Trienal,descartado_mvp,Muestra regional y comparación menos estable
+edu-idoneidad-15,Educación,Tasa de idoneidad a los 15 años,MEFP,https://www.educacionyfp.gob.es/,Sí,Sí,fase_2,"Buen indicador, pero fuera de las 12 primeras"
+salud-consultas-areas,Salud,Consultas en áreas de salud,CARM Open Data,https://datosabiertos.regiondemurcia.es/,Parcial,Sí,fase_2,Validar cobertura y definición
+pobreza-baja-intensidad,Protección social,Baja intensidad de trabajo,INE / ECV,https://www.ine.es/,Sí,Sí,fase_2,Componente de AROPE; evitar duplicidad
+pobreza-s80-s20,Protección social,Desigualdad S80/S20,INE / ECV,https://www.ine.es/,Sí,Sí,fase_2,"Útil, pero no en el primer MVP"
+cuentas-peso-social,Cuentas,Peso del gasto social,IGAE / CKAN,https://datosabiertos.regiondemurcia.es/,Sí,Sí,fase_2,Definir políticas y base
+contratos-menores,Cuentas,Contratos menores,CKAN / CARM,https://datosabiertos.regiondemurcia.es/,Parcial,Solo 2023,fase_2,Histórico; no monitorización actual
+contratos-concentracion,Cuentas,Concentración de adjudicatarios,CKAN / CARM,https://datosabiertos.regiondemurcia.es/,Parcial,Solo 2023,fase_2,"Alerta, no acusación"
