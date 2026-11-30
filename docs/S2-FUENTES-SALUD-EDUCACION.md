@@ -11,15 +11,15 @@
 | Indicador | Organismo | Operación / tabla | Estado | Límite |
 |---|---|---|---|---|
 | Esperanza de vida al nacer | INE | **Tabla 67234** · [HTML](https://www.ine.es/jaxiT3/Tabla.htm?t=67234) · [JSON](https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/67234?nult=1) | **Fuente validada 3/3** | 10.032 registros; Murcia y “Esperanza de vida” presentes; falta ficha de definición e ingesta |
-| Médicos por 1.000 | INE / SNS | Estadística de Profesionales Sanitarios Colegiados (operación 148); tabla pendiente | **Fuente localizada; tabla pendiente** | Separar atención primaria/especializada |
-| Camas por 1.000 | INE / SNS | Encuesta de Morbilidad Hospitalaria (operación 147); tabla pendiente | **Fuente localizada; tabla pendiente** | No confundir camas instaladas y funcionantes |
+| Médicos por 1.000 | INE / SNS | Operación 148; la API `TABLAS_OPERACION/148` devuelve `[]` | **Bloqueado: falta tabla exacta** | Separar atención primaria/especializada |
+| Camas por 1.000 | INE / SNS | Operación 147; la API `TABLAS_OPERACION/147` devuelve `[]` | **Bloqueado: falta tabla exacta** | No confundir camas instaladas y funcionantes |
 | Gasto sanitario por habitante | MSCBS | Estadísticas de gasto sanitario público; serie pendiente | **Fuente localizada; serie pendiente** | Deflactar y declarar base |
 
 ### Educación
 
 | Indicador | Organismo | Operación / tabla | Estado | Límite |
 |---|---|---|---|---|
-| Abandono educativo temprano | INE | EPA (operación 293); tabla exacta pendiente | **Fuente localizada; tabla pendiente** | Misma definición EPA |
+| Abandono educativo temprano | INE | EPA (operación 293); indicador derivado de microdatos/tablas por edad y formación | **Bloqueado: falta fórmula y tabla** | Misma definición EPA |
 | Gasto público por alumno | MEFP | Estadística de financiación educativa; serie pendiente | **Fuente localizada; serie pendiente** | Definir etapa y conciertos |
 | Escolarización 0–3 | MEFP / INE | Estadística de alumnado y población 0–3; tabla pendiente | **Fuente localizada; tabla pendiente** | Revisar denominador y titularidad |
 
