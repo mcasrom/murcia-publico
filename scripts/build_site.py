@@ -328,7 +328,8 @@ def table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
 
 
 def hemi_legend(rows: list[dict]) -> str:
-    ordered = sorted(rows, key=lambda r: (r.get("grupo") != "PP", r.get("grupo") != "PSOE", r.get("grupo") != "VOX", r.get("grupo") != "Podemos", r.get("grupo") != "Mixto"))
+    order = {"PSOE":0,"Podemos":1,"Mixto":2,"VOX":3,"PP":4}
+    ordered = sorted(rows, key=lambda r: order.get(r.get("grupo"), 99))
     parts = []
     for row in ordered:
         label = row.get("grupo") or "?"
@@ -338,7 +339,7 @@ def hemi_legend(rows: list[dict]) -> str:
     return '<div class="hemi-legend" aria-label="Composición por grupo">' + ''.join(parts) + '</div>'
 
 def hemi_regional_svg(rows: list[dict]) -> str:
-    order = {"PP":0,"PSOE":1,"VOX":2,"Podemos":3,"Mixto":4}
+    order = {"PSOE":0,"Podemos":1,"Mixto":2,"VOX":3,"PP":4}
     rows = sorted(rows, key=lambda r: order.get(r.get("grupo"), 99))
     seats = [(r["grupo"], int(r["escaños"]), r["color"]) for r in rows if int(r.get("escaños") or 0) > 0]
     total = sum(n for _, n, _ in seats)
@@ -369,7 +370,7 @@ def asamblea_page() -> str:
     cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
     comp_html = ('<p class="muted">Sin composición cargada.</p>' if not comp else
         '<p class="small">45 escaños · fuente: <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a> · 30-nov-2026.</p>'
-        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + hemi_legend(comp) + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
+        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + hemi_legend(comp) + '<p class="small">La línea vertical marca <strong>23 escaños</strong>: mayoría aritmética de 45. No es una frontera izquierda/derecha ni una coalición. El orden visual de bloques es PSOE · Podemos · Mixto · VOX · PP.</p>' + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
     body = f"""
 <section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
 <div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
