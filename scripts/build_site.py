@@ -184,6 +184,14 @@ def home(rows: list[dict]) -> str:
     return layout("Inicio", "Observatorio Público de la Región de Murcia: servicios públicos, recursos y desigualdades.", body, "index.html")
 
 
+OBS_MAP = {
+    "salud-esperanza-vida": "esperanza_vida",
+    "pobreza-arope": "arope",
+    "pobreza-carencia": "carencia",
+    "pobreza-renta-hogar": "renta",
+    "pobreza-s80-s20": "s80_s20",
+}
+
 def module_page(key: str, rows: list[dict]) -> str:
     slug, label, desc = MODULES[key]
     items = [row for row in rows if row["ambito"] == key]
@@ -191,16 +199,37 @@ def module_page(key: str, rows: list[dict]) -> str:
     for row in items:
         status = row["estado"].strip().lower()
         label_status = STATUS.get(status, row["estado"])
+        obs = OBS.get("indicators", {}).get(OBS_MAP.get(row["id"]))
+        if obs:
+            if key == "Salud":
+                murcia = fmt2(obs["murcia"]) + " años"
+                nacional = fmt2(obs["national"]) + " años"
+                diferencia = ("+" if obs["gap_years"] >= 0 else "") + fmt2(obs["gap_years"]) + " años"
+            else:
+                if obs.get("unit") == "euros":
+                    murcia = fmt_int(obs["murcia"]) + " €"
+                    nacional = fmt_int(obs["national"]) + " €"
+                    gap = obs.get("gap_eur", 0)
+                    diferencia = ("+" if gap >= 0 else "−") + fmt_int(abs(gap)) + " €"
+                else:
+                    murcia = fmt1(obs["murcia"]) + (" %" if obs.get("unit") == "%" else "")
+                    nacional = fmt1(obs["national"]) + (" %" if obs.get("unit") == "%" else "")
+                    gap = obs.get("gap_pp", obs.get("gap", 0))
+                    diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + (" pp" if obs.get("unit") == "%" else "")
+            estado_dato = "2025 · validado"
+        else:
+            murcia = nacional = diferencia = "sin dato"
+            estado_dato = "pendiente"
         table_rows.append(
             f'<tr><td><strong>{esc(row["indicador"])}</strong><details><summary>Definición y límites</summary>'
             f'<p>{esc(row["definicion"])}</p><p class="small">{esc(row["nota"])}</p></details></td>'
-            f'<td>{esc(row["fuente"])}</td><td>{esc(row["periodo"])}</td><td>{esc(row["comparabilidad_ccaa"])}</td>'
-            f'<td><span class="status {esc(status)}">{esc(label_status)}</span></td></tr>'
+            f'<td>{esc(murcia)}</td><td>{esc(nacional)}</td><td>{esc(diferencia)}</td>'
+            f'<td><span class="status {esc(status)}">{esc(label_status)}</span><br><span class="small">{esc(estado_dato)}</span></td></tr>'
         )
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
-<div class="notice"><strong>Sin cifras todavía.</strong> Los indicadores están en inventario. Se publicarán solo si pasan fuente oficial, definición estable, serie y comparación.</div>
-<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Fuente</th><th>Periodo</th><th>Comparación CCAA</th><th>Estado</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></div>
+<div class="notice"><strong>Datos 2025 cuando hay fuente validada.</strong> Los indicadores sin dato exacto se muestran como “sin dato”: no se rellenan con prensa ni estimaciones.</div>
+<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia 2025</th><th>España 2025</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></div>
 <p class="small"><a href="index.html">Volver al inicio</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout(label, desc, body, slug)

@@ -23,6 +23,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - S0 cerrado: CKAN y recursos concretos accesibles; CARM/Transparencia/MurciaSalud con Radware; Asamblea 400.
 - S1: inventario de **24 indicadores candidatos**.
 - S1.1: **12 seleccionados** para el MVP; 12 descartados o en fase 2 (`docs/S1-VALIDACION-INDICADORES.md`).
+- **5 indicadores con dato 2025 validado** ya visibles en los módulos: esperanza de vida, AROPE, carencia, renta y S80/S20. El resto sigue como “sin dato”.
 - Ningún indicador está publicado: todos están como `candidato` o `bloqueado`.
 - No hay cifras, mapas ni gráficos de resultados todavía.
 
