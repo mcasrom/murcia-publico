@@ -24,8 +24,8 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - S1: inventario de **24 indicadores candidatos**.
 - S1.1: **12 seleccionados** para el MVP; 12 descartados o en fase 2 (`docs/S1-VALIDACION-INDICADORES.md`).
 - **5 indicadores con dato 2025 validado** ya visibles en los módulos: esperanza de vida, AROPE, carencia, renta y S80/S20. El resto sigue como “sin dato”.
-- Ningún indicador está publicado: todos están como `candidato` o `bloqueado`.
-- No hay cifras, mapas ni gráficos de resultados todavía.
+- **5 indicadores tienen dato 2025 validado** en local; el resto sigue como `candidato` o `bloqueado`.
+- **Ningún indicador está publicado**: la web es local, `noindex` y no se despliega.
 
 ## Estructura
 
