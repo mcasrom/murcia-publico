@@ -48,6 +48,8 @@ main{padding:34px 0 60px}.section-title{display:flex;align-items:baseline;justif
 details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem}footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:.82rem}
 .skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:9}
 @media(max-width:650px){header .wrap{align-items:flex-start;padding:12px 0}nav{font-size:.82rem;gap:9px}}
+
+.hemi-wrap{max-width:760px;margin:8px auto 4px;padding:4px 0}.hemi{display:block;width:100%;height:auto}.hemi-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin:4px 0 16px;color:#334155;font-size:.86rem}.hemi-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}.hemi-legend b{font-variant-numeric:tabular-nums;color:#0f172a}
 """
 
 
@@ -325,7 +327,19 @@ def table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
     return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
+def hemi_legend(rows: list[dict]) -> str:
+    ordered = sorted(rows, key=lambda r: (r.get("grupo") != "PP", r.get("grupo") != "PSOE", r.get("grupo") != "VOX", r.get("grupo") != "Podemos", r.get("grupo") != "Mixto"))
+    parts = []
+    for row in ordered:
+        label = row.get("grupo") or "?"
+        seats = row.get("escaños") or "0"
+        color = row.get("color") or "#64748b"
+        parts.append(f'<span><i style="background:{html.escape(color)}"></i>{html.escape(label)} <b>{html.escape(str(seats))}</b></span>')
+    return '<div class="hemi-legend" aria-label="Composición por grupo">' + ''.join(parts) + '</div>'
+
 def hemi_regional_svg(rows: list[dict]) -> str:
+    order = {"PP":0,"PSOE":1,"VOX":2,"Podemos":3,"Mixto":4}
+    rows = sorted(rows, key=lambda r: order.get(r.get("grupo"), 99))
     seats = [(r["grupo"], int(r["escaños"]), r["color"]) for r in rows if int(r.get("escaños") or 0) > 0]
     total = sum(n for _, n, _ in seats)
     rows_n = 7; radii = [54 + i * (156 - 54) / (rows_n - 1) for i in range(rows_n)]
@@ -355,7 +369,7 @@ def asamblea_page() -> str:
     cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
     comp_html = ('<p class="muted">Sin composición cargada.</p>' if not comp else
         '<p class="small">45 escaños · fuente: <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a> · 30-nov-2026.</p>'
-        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
+        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + hemi_legend(comp) + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
     body = f"""
 <section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
 <div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
