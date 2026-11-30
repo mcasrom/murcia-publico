@@ -78,7 +78,7 @@ def load() -> list[dict]:
 def layout(title: str, description: str, body: str, current: str = "") -> str:
     links = [("index.html", "Inicio", "index.html")]
     links += [(slug, label, slug) for slug, label, _ in MODULES.values()]
-    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
+    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
@@ -176,7 +176,7 @@ def home(rows: list[dict]) -> str:
 <div class="card"><h2>Evolución</h2><p>Series de cinco años cuando existan; sin extrapolar huecos.</p></div>
 <div class="card"><h2>Responsabilidad</h2><p>Qué administración tiene competencia y qué parte depende del Estado o del municipio.</p></div>
 </div>
-<p class="small"><a href="diagnostico.html">Ver diagnóstico de prueba</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
+<p class="small"><a href="diagnostico.html">Ver diagnóstico de prueba</a> · <a href="investigacion.html">Leer la investigación</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout("Inicio", "Observatorio Público de la Región de Murcia: servicios públicos, recursos y desigualdades.", body, "index.html")
 
@@ -249,6 +249,68 @@ def corrections_page() -> str:
     return layout("Correcciones", "Política de correcciones del observatorio.", body, "correcciones.html")
 
 
+def investigacion_page() -> str:
+    body = """
+<section class="hero"><p class="eyebrow">Opción A · investigación local</p><h1>La brecha de renta que no se cierra.</h1><p class="lead">Murcia no es la comunidad más desigual. Es una de las que tiene la renta media más baja y una pobreza persistente por encima de España. Esa combinación es la historia.</p></section>
+<div class="notice"><strong>Borrador local de test.</strong> Sin publicar, sin dominio y sin conclusiones definitivas. Los datos son de 2025; la serie, 2021–2025.</div>
+
+<h2>El dato que ordena la historia</h2>
+<p>En 2025, la renta neta media por persona en Murcia fue de <strong>12.554 €</strong>. La media española fue de <strong>15.620 €</strong>: <strong>3.066 € menos</strong>, un <strong>19,6 %</strong> por debajo. Entre las 19 comunidades y ciudades autónomas, Murcia ocupa la última posición en este indicador.</p>
+<p>No es una foto aislada. En 2021 la renta murciana era de 9.931 € frente a 12.269 € de España. La distancia relativa no se cerró: pasó de unos 2.338 € a 3.066 €. Murcia crece, pero no alcanza.</p>
+
+<h2>La pobreza no es solo una consecuencia mecánica</h2>
+<p>La tasa AROPE —riesgo de pobreza o exclusión social— fue del <strong>32,8 %</strong> en Murcia y del <strong>25,5 %</strong> en España. Son <strong>7,3 puntos</strong> de diferencia. La carencia material y social afectó al <strong>19,1 %</strong> de la población murciana, frente al <strong>15,4 %</strong> nacional.</p>
+<p>La serie no es lineal. El AROPE bajó de 34,7 % en 2021 a 32,8 % en 2025, pero con subidas y bajadas intermedias. La carencia tuvo un punto anómalo en 2022. No se puede presentar una mejora continua que los datos no muestran.</p>
+
+<h2>Murcia no destaca por desigualdad interna</h2>
+<p>El indicador S80/S20 —cuántas veces más renta tiene el quintil superior que el inferior— fue de <strong>5,1</strong> en Murcia y <strong>5,2</strong> en España. Está en la media. La historia no es “Murcia es la más desigual”, sino <strong>renta baja y pobreza alta</strong>.</p>
+<p>Esa distinción importa. Permite formular preguntas concretas: qué pasa con los salarios, el empleo, las prestaciones y el coste de la vida; no solo con el reparto interno.</p>
+
+<h2>La salud no cierra la brecha</h2>
+<p>La esperanza de vida al nacer fue de <strong>83,35 años</strong> en Murcia y <strong>84,05</strong> en España. Está por debajo de la media nacional y en la parte baja de la tabla, pero no es la peor. La sanidad no compensa por sí sola la pérdida de renta y protección social.</p>
+
+<h2>Qué muestran los recursos</h2>
+<p>El presupuesto de gastos de la CARM de 2023 fue de <strong>5.926,4 M€</strong>. Sanidad y educación concentraron el <strong>62,1 %</strong>. Los programas de mayores, discapacidad, pensiones y desempleo sumaron <strong>546,4 M€</strong>, un <strong>9,2 %</strong> del total.</p>
+<p>La deuda anual de la CARM fue de <strong>14.168,4 M€</strong> en 2026 y <strong>8.740 € por habitante</strong> en 2025. La deuda/PIB se situó en <strong>31,2 %</strong> en 2025. Son datos de margen fiscal, no de bienestar.</p>
+<p>No se puede concluir con esto que “Murcia gasta poco” en política social: falta gasto consolidado, ejecución, población y comparación con comunidades similares. Lo que sí se puede decir es que el problema de renta no se explica solo por el tamaño del presupuesto.</p>
+
+<h2>Tres hipótesis, no tres conclusiones</h2>
+<ul>
+<li><strong>Mercado laboral y salarios:</strong> una estructura de empleo con salarios bajos y temporalidad puede mantener la renta por debajo de la media. Es una hipótesis; exige datos de salarios, afiliación y composición sectorial.</li>
+<li><strong>Cobertura social:</strong> prestaciones, dependencia y servicios sociales pueden no compensar la pérdida de ingresos. Es una hipótesis; exige ejecución y cobertura efectiva.</li>
+<li><strong>Coste de vida y vivienda:</strong> una renta baja con costes crecientes deja menos margen. Es una hipótesis; exige comparar precios y esfuerzo de acceso.</li>
+</ul>
+<p>Ninguna de las tres se puede declarar causa única con los datos de esta página.</p>
+
+<h2>Quién responde</h2>
+<p>La renta de los hogares depende de salarios, empleo, prestaciones estatales, servicios autonómicos y mercado de la vivienda. La competencia no está en un solo nivel. Decir “es culpa de la CARM” o “es culpa de Madrid” sin separar competencias es sustituir el análisis por la consigna.</p>
+<p>La pregunta correcta es qué parte de la brecha depende de cada administración y qué margen real tiene. Eso exige datos de ejecución y de cobertura que todavía no están cerrados.</p>
+
+<h2>Límites</h2>
+<ul>
+<li>Datos INE de 2025; no una serie definitiva.</li>
+<li>19 unidades incluyen Ceuta y Melilla.</li>
+<li>Sin ajuste por inflación ni paridad de poder adquisitivo.</li>
+<li>Presupuesto inicial 2023, no ejecución.</li>
+<li>Deuda CARM, no consolidada con todas las administraciones.</li>
+<li>Comparación descriptiva; no causal ni de atribución política.</li>
+</ul>
+
+<h2>Fuentes</h2>
+<ul>
+<li><a href="https://www.ine.es/jaxiT3/Tabla.htm?t=29288">INE · AROPE, tabla 29288</a></li>
+<li><a href="https://www.ine.es/jaxiT3/Tabla.htm?t=68033">INE · Carencia material, tabla 68033</a></li>
+<li><a href="https://www.ine.es/jaxiT3/Tabla.htm?t=49145">INE · Renta media, tabla 49145</a></li>
+<li><a href="https://www.ine.es/jaxiT3/Tabla.htm?t=76846">INE · S80/S20, tabla 76846</a></li>
+<li><a href="https://www.ine.es/jaxiT3/Tabla.htm?t=67234">INE · Esperanza de vida, tabla 67234</a></li>
+<li><a href="https://datosabiertos.carm.es/odata/Hacienda/PresupuestoGastos2023.csv">CARM · Presupuesto de gastos 2023</a></li>
+<li><a href="https://datosabiertos.carm.es/odata/Economia/be1309_deuda.csv">CARM · Deuda anual</a></li>
+<li><a href="https://datosabiertos.carm.es/odata/transparencia/ECONO_DeudaAnual_importe_habitante.csv">CARM · Deuda por habitante</a></li>
+</ul>
+<p class="small">Test local. No publicado. <a href="diagnostico.html">Volver al diagnóstico</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
+"""
+    return layout("Investigación", "La brecha de renta y pobreza en Murcia: lectura descriptiva y límites.", body, "investigacion.html")
+
 def main() -> int:
     rows = load()
     WEB.mkdir(parents=True, exist_ok=True)
@@ -259,6 +321,7 @@ def main() -> int:
         slug = MODULES[key][0]
         (WEB / slug).write_text(module_page(key, rows), encoding="utf-8")
     (WEB / "diagnostico.html").write_text(diagnostico_page(), encoding="utf-8")
+    (WEB / "investigacion.html").write_text(investigacion_page(), encoding="utf-8")
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
     (WEB / "correcciones.html").write_text(corrections_page(), encoding="utf-8")
