@@ -1,0 +1,25 @@
+{
+  "fuente": "CARM · Presupuesto de gastos 2023 · CSV",
+  "url": "https://datosabiertos.carm.es/odata/Hacienda/PresupuestoGastos2023.csv",
+  "sha256": "064a1c9895c46e5575164dd89e55cd8dd2dc3caa44a71615a84bcf4870d6a777",
+  "total_meur": 5926.4,
+  "programas": {
+    "411": "Sanidad / calidad asistencial",
+    "422": "Educación",
+    "313": "Personas mayores, discapacidad y otros colectivos",
+    "314": "Pensiones, ayudas y subvenciones",
+    "312": "Prestaciones a desempleados",
+    "421": "Universidades",
+    "431": "Vivienda pública y suelo"
+  },
+  "importes_meur": {
+    "411": 2171.8,
+    "422": 1512.2,
+    "313": 408.6,
+    "314": 89.0,
+    "312": 48.8,
+    "421": 265.0,
+    "431": 46.8
+  },
+  "limite": "Importes de programas funcionales; no equivalen a gasto social consolidado ni a comparación entre CCAA."
+}
