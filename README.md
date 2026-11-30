@@ -13,7 +13,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - **Protección social**
 - **Cuentas públicas** como dimensión explicativa
 - **Contratos** dentro de cuentas, no como módulo de bienestar
-- **Asamblea** fuera del MVP automático; manual o fase 2
+- **Asamblea** fuera del MVP automático; seguimiento manual de decisiones, gastos, comisiones y asistencia (`/asamblea.html`)
 - **Sin índice global de Murcia**
 - **Sin encuestas propias**
 - **Sin atribución política automática**
@@ -32,6 +32,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 data/indicadores.csv      inventario y estado
 scripts/build_site.py     generador estático
 web/                      salida generada
+web/asamblea.html        seguimiento parlamentario manual
 ```
 
 ## Generar

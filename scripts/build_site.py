@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
 WEB = ROOT / "web"
 SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
+ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes")}
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
@@ -78,7 +79,7 @@ def load() -> list[dict]:
 def layout(title: str, description: str, body: str, current: str = "") -> str:
     links = [("index.html", "Inicio", "index.html")]
     links += [(slug, label, slug) for slug, label, _ in MODULES.values()]
-    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
+    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("asamblea.html", "Asamblea", "asamblea.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
@@ -311,6 +312,43 @@ def investigacion_page() -> str:
 """
     return layout("Investigación", "La brecha de renta y pobreza en Murcia: lectura descriptiva y límites.", body, "investigacion.html")
 
+def read_csv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
+    head = "".join(f"<th>{html.escape(label)}</th>" for _, label in columns)
+    body = "".join("<tr>" + "".join(f"<td>{html.escape(str(row.get(key) or '—'))}</td>" for key, _ in columns) + "</tr>" for row in rows)
+    return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def asamblea_page() -> str:
+    ini = read_csv(ASAMBLEA["iniciativas"])
+    com = read_csv(ASAMBLEA["comisiones"])
+    asi = read_csv(ASAMBLEA["asistencia"])
+    comp = read_csv(ASAMBLEA["componentes"])
+    cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
+    body = f"""
+<section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
+<div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
+<h2>Decisiones e iniciativas</h2>
+{f'<p class="muted">Aún no hay filas.</p>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("estado","Estado"),("resultado","Resultado")])}
+<h2>Gastos de decisiones</h2>
+{f'<p class="muted">Aún no hay costes documentados. Una decisión sin documento oficial queda como “sin costear”.</p>' if not cost else table(cost, [("fecha","Fecha"),("titulo","Decisión"),("coste_eur","Coste"),("coste_estado","Estado"),("coste_fuente","Fuente")])}
+<h2>Comisiones</h2>
+{f'<p class="muted">Aún no hay comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes")])}
+<h2>Composición</h2>
+{f'<p class="muted">Aún no hay composición cargada.</p>' if not comp else table(comp, [("miembro","Miembro"),("grupo","Grupo"),("cargo","Cargo")])}
+<h2>Asistencia</h2>
+{f'<p class="muted">Aún no hay asistencia cargada.</p>' if not asi else table(asi, [("fecha","Fecha"),("organo","Órgano"),("miembro","Miembro"),("grupo","Grupo"),("asistencia","Asistencia")])}
+<div class="notice"><strong>Límite:</strong> la Asamblea no ofrece hoy una vía automática estable desde el servidor. Esto es un registro manual hasta que exista una fuente oficial descargable.</div>
+<p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="diagnostico.html">Diagnóstico</a></p>
+"""
+    return layout("Asamblea", "Seguimiento manual de decisiones, comisiones, gastos y asistencia de la Asamblea Regional.", body, "asamblea.html")
+
 def main() -> int:
     rows = load()
     WEB.mkdir(parents=True, exist_ok=True)
@@ -322,6 +360,7 @@ def main() -> int:
         (WEB / slug).write_text(module_page(key, rows), encoding="utf-8")
     (WEB / "diagnostico.html").write_text(diagnostico_page(), encoding="utf-8")
     (WEB / "investigacion.html").write_text(investigacion_page(), encoding="utf-8")
+    (WEB / "asamblea.html").write_text(asamblea_page(), encoding="utf-8")
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
     (WEB / "correcciones.html").write_text(corrections_page(), encoding="utf-8")
