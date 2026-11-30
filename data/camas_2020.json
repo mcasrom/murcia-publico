@@ -1,0 +1,14 @@
+{
+  "indicator": "Camas en funcionamiento por 1.000 habitantes",
+  "territory": "Región de Murcia",
+  "year": 2020,
+  "total": 3.10,
+  "sms": 2.08,
+  "privados": 1.02,
+  "source": "CARM · CREM · Indicadores Hospitalarios · PU261, tabla 8",
+  "url_xml": "https://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU261/xml/xml9.xml",
+  "url_xls": "https://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU261/excel/sec9.xls",
+  "dataset": "https://datosabiertos.regiondemurcia.es/dataset/evolucion-de-las-camas-en-funcionamiento-en-los-hospitales-por-1000-habitantes-segun-dependencia",
+  "updated": "2022-04-01",
+  "note": "Último año publicado en la tabla: 2020. No es un dato de 2025."
+}
