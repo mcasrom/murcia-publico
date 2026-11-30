@@ -1,0 +1,6 @@
+id,ambito,tabla,url_json,filas,murcia,sha256,estado
+salud-esperanza-vida,Salud,67234,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/67234?nult=1,10032,true,592a50a3b2eaac9f7789d6e94cd31b3249479644c74e5aad299b9a2abea1e287,fuente_validada
+pobreza-arope,Protección social,29288,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/29288?nult=1,80,true,58f19b3d08c77e4225bcecc4f6d13165768a0f4fa7df4f0d9d94b2b4bfa22adf,fuente_validada
+pobreza-carencia,Protección social,68033,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/68033?nult=1,40,true,83abe9883970b6fcb0d7b2eeabf6274c15026d2c9ecf8a5310d47cd0c214b908,fuente_validada
+pobreza-renta-hogar,Protección social,49145,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/49145?nult=1,80,true,f8a8c3568b8cf0ec3b89b9effc8af039eb62c0e9c8c8c1606d44ad0543f700dc,fuente_validada
+pobreza-s80-s20,Protección social,76846,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/76846?nult=1,80,true,40a3adac87314a81193db78183285a492eaa7eb6205060f3dcf86514496a547c,fuente_validada
