@@ -12,5 +12,12 @@
     "Deuda anual de la CARM; no es deuda consolidada de todas las administraciones.",
     "No se mezcla con el presupuesto de gastos 2023.",
     "El dato de 2026 es el último publicado y puede ser provisional."
-  ]
+  ],
+  "deuda_pib_2025": 31.2,
+  "deuda_pib_2026": 31.1,
+  "sha256": {
+    "deuda": "da9a4ca0a7c0bfd2bbf6c41aa984cda570fa02033295a3805a1db07a94712539",
+    "deuda_pib": "b64adb87befc9021a5ecefa6bde5fba24a6af2d678a90cc2166f8ca829813495",
+    "deuda_habitante": "eb9307c1cd6067f1a1334d568f39941b1991400c871c463f95a1abcb151fb01f"
+  }
 }

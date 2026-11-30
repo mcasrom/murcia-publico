@@ -13,6 +13,7 @@
 - Deuda CARM 2025: **14.018,8 M€**.
 - Deuda CARM 2026: **14.168,4 M€** (último publicado, posible provisional).
 - Deuda por habitante 2025: **8.740 €**.
+- Deuda/PIB: **31,2 % en 2025** y **31,1 % en 2026** (último publicado, posible provisional).
 - Serie por habitante: 3.138 € en 2012 → 8.740 € en 2025.
 
 ## Lectura
