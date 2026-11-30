@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
 WEB = ROOT / "web"
 SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
-ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario", "composicion")}
+ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario", "composicion", "diputados")}
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
@@ -351,6 +351,7 @@ def asamblea_page() -> str:
     comp = read_csv(ASAMBLEA["componentes"])
     inv = read_csv(ASAMBLEA["inventario"])
     comp = read_csv(ASAMBLEA["composicion"])
+    dip = read_csv(ASAMBLEA["diputados"])
     cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
     comp_html = ('<p class="muted">Sin composición cargada.</p>' if not comp else
         '<p class="small">45 escaños · fuente: <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a> · 30-nov-2026.</p>'
@@ -360,6 +361,8 @@ def asamblea_page() -> str:
 <div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
 <h2>Composición actual</h2>
 {comp_html}
+<h2>Diputados por grupo</h2>
+{f'<p class="muted">Sin nómina cargada.</p>' if not dip else table(dip, [("nombre","Nombre"),("grupo","Grupo")])}
 <h2>Qué hay disponible</h2>
 {f'<p class="muted">Sin inventario.</p>' if not inv else table(inv, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Nota")])}
 <h2>Decisiones e iniciativas</h2>
