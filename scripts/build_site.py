@@ -4,11 +4,16 @@ from __future__ import annotations
 
 import csv
 import html
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
 WEB = ROOT / "web"
+SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
+OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
+BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
+DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
 
 MODULES = {
     "Salud": ("salud.html", "Salud pública", "Atención primaria, espera, recursos y actividad asistencial."),
@@ -49,6 +54,22 @@ def esc(value: object) -> str:
     return html.escape("" if value is None else str(value))
 
 
+def fmt1(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",")
+
+
+def fmt2(value: float) -> str:
+    return f"{value:.2f}".replace(".", ",")
+
+
+def fmt_int(value: float) -> str:
+    return f"{value:,.0f}".replace(",", ".")
+
+
+def fmt1k(value: float) -> str:
+    return f"{value:,.1f}".replace(",", "TMP").replace(".", ",").replace("TMP", ".")
+
+
 def load() -> list[dict]:
     with DATA.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
@@ -57,7 +78,7 @@ def load() -> list[dict]:
 def layout(title: str, description: str, body: str, current: str = "") -> str:
     links = [("index.html", "Inicio", "index.html")]
     links += [(slug, label, slug) for slug, label, _ in MODULES.values()]
-    links += [("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
+    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
@@ -81,6 +102,61 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 </html>"""
 
 
+def line_svg(title: str, series: dict[str, dict[int, float]], colors: dict[str, str], unit: str) -> str:
+    years = list(range(2021, 2026)); W, H = 820, 320; left, right, top, bottom = 62, 20, 42, 52
+    series = {label: {int(year): value for year, value in yearmap.items()} for label, yearmap in series.items()}
+    vals = [v for yearmap in series.values() for y, v in yearmap.items() if y in years and v is not None]
+    lo, hi = min(vals), max(vals); pad = (hi - lo) * .15 or 1; lo -= pad; hi += pad
+    x = lambda y: left + (y - 2021) * (W-left-right) / 4
+    y = lambda v: top + (hi-v) * (H-top-bottom) / (hi-lo)
+    parts = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(title)}">', '<rect width="100%" height="100%" fill="#fff"/>', f'<text x="{left}" y="24" font-family="system-ui" font-size="14" font-weight="700" fill="#172033">{html.escape(title)}</text>']
+    for i in range(4):
+        v = lo + (hi-lo)*i/3; yy = y(v); parts.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{W-right}" y2="{yy:.1f}" stroke="#e2e8f0"/><text x="{left-8}" y="{yy+4:.1f}" text-anchor="end" font-family="system-ui" font-size="10" fill="#64748b">{v:.0f}</text>')
+    for year in years: parts.append(f'<text x="{x(year):.1f}" y="{H-24}" text-anchor="middle" font-family="system-ui" font-size="11" fill="#64748b">{year}</text>')
+    for idx,(label,data) in enumerate(series.items()):
+        pts = [(x(year), y(data[year])) for year in years if year in data and data[year] is not None]
+        if len(pts)>1: parts.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a,b in pts)}" fill="none" stroke="{colors.get(label,"#0b5cad")}" stroke-width="2.5" stroke-linejoin="round"/>')
+        for a,b in pts: parts.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="3" fill="{colors.get(label,"#0b5cad")}"><title>{html.escape(label)}</title></circle>')
+        if pts:
+            a,b=pts[-1]; parts.append(f'<text x="{a+7:.1f}" y="{b+4:.1f}" font-family="system-ui" font-size="10" fill="{colors.get(label,"#0b5cad")}">{html.escape(label)}</text>')
+    parts.append(f'<text x="{left}" y="{H-6}" font-family="system-ui" font-size="10" fill="#64748b">{html.escape(unit)}</text></svg>')
+    return ''.join(parts)
+
+
+def budget_svg() -> str:
+    items = [('Sanidad', 2171.8, '#0b5cad'), ('Educación', 1512.2, '#166534'), ('Mayores/discapacidad', 408.6, '#b45309'), ('Universidades', 265.0, '#7c3aed'), ('Pensiones/ayudas', 89.0, '#be123c'), ('Desempleo', 48.8, '#64748b'), ('Vivienda', 46.8, '#0f766e')]
+    W, H = 820, 265; left, right, top = 190, 76, 36; row = 28; mx = max(v for _,v,_ in items)
+    parts=[f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Presupuesto de gastos 2023 por programas">', '<rect width="100%" height="100%" fill="#fff"/>', f'<text x="12" y="22" font-family="system-ui" font-size="14" font-weight="700" fill="#172033">Presupuesto 2023 · millones €</text>']
+    for i,(label,v,color) in enumerate(items):
+        yy=top+i*row; width=(W-left-right)*v/mx
+        parts.append(f'<text x="{left-8}" y="{yy+12}" text-anchor="end" font-family="system-ui" font-size="11" fill="#334155">{label}</text><rect x="{left}" y="{yy}" width="{width:.1f}" height="15" fill="{color}"/><text x="{left+width+7:.1f}" y="{yy+12}" font-family="system-ui" font-size="10" fill="#475569">{v:,.1f}</text>'.replace(',', '.'))
+    parts.append('</svg>'); return ''.join(parts)
+
+
+def diagnostico_page() -> str:
+    a=OBS['indicators']; ar=SERIES['arope']; ca=SERIES['carencia']; re=SERIES['renta']
+    body=f"""
+<section class="hero"><p class="eyebrow">Opción A · test local</p><h1>Murcia: renta baja, pobreza alta.</h1><p class="lead">Lectura descriptiva de 2025 y de la evolución 2021–2025. No es un índice global ni una atribución política.</p></section>
+<div class="notice"><strong>Borrador local.</strong> Página de prueba; no publicada. Datos INE de 2025 y presupuesto CARM 2023; fuentes y límites al final.</div>
+<div class="grid">
+<div class="card"><h2>Tasa AROPE</h2><p style="font-size:2rem;margin:0"><strong>{fmt1(a['arope']['murcia'])} %</strong></p><p class="small">España {fmt1(a['arope']['national'])} % · +{fmt1(a['arope']['gap_pp'])} pp · 5.ª de 19</p></div>
+<div class="card"><h2>Renta media</h2><p style="font-size:2rem;margin:0"><strong>{fmt_int(a['renta']['murcia'])} €</strong></p><p class="small">España {fmt_int(a['renta']['national'])} € · {fmt1(a['renta']['gap_pct'])} % · 19.ª de 19</p></div>
+<div class="card"><h2>Carencia material</h2><p style="font-size:2rem;margin:0"><strong>{fmt1(a['carencia']['murcia'])} %</strong></p><p class="small">España {fmt1(a['carencia']['national'])} % · +{fmt1(a['carencia']['gap_pp'])} pp</p></div>
+<div class="card"><h2>Esperanza de vida</h2><p style="font-size:2rem;margin:0"><strong>{fmt2(a['esperanza_vida']['murcia'])}</strong></p><p class="small">España {fmt2(a['esperanza_vida']['national'])} años · 15.ª de 19</p></div>
+</div>
+<p class="small">La combinación relevante no es “ser el peor en todo”: es <strong>renta baja + AROPE alto + carencia alta</strong>. En S80/S20 Murcia está en la media.</p>
+<div class="section-title"><h2>Evolución 2021–2025</h2></div>
+<div class="grid"><div class="card">{line_svg('Tasa AROPE · %', {'Murcia':ar['murcia'],'España':ar['national'],'Media grupo':ar['peer_mean']}, {'Murcia':'#0b5cad','España':'#be123c','Media grupo':'#64748b'}, '% de población')}</div>
+<div class="card">{line_svg('Renta neta media por persona · €', {'Murcia':re['murcia'],'España':re['national'],'Media grupo':re['peer_mean']}, {'Murcia':'#0b5cad','España':'#be123c','Media grupo':'#64748b'}, 'euros corrientes')}</div></div>
+<div class="section-title"><h2>Recursos y deuda</h2></div>
+<div class="grid"><div class="card">{budget_svg()}<p class="small">Presupuesto inicial 2023, no ejecución. Total: 5.926,4 M€.</p></div>
+<div class="card"><h2>Deuda CARM</h2><p><strong>{fmt1k(DEBT['deuda_meur_2026'])} M€</strong> en 2026 · <strong>{fmt_int(DEBT['deuda_por_habitante_2025'])} €/hab.</strong> en 2025 · <strong>{fmt1(DEBT['deuda_pib_2025'])} % del PIB</strong>.</p><p class="small">Deuda anual de la CARM; no consolidada con todas las administraciones.</p></div></div>
+<div class="section-title"><h2>Qué no dice</h2></div>
+<ul><li>No es un ranking de “mejor” o “peor” comunidad.</li><li>No atribuye la situación a un gobierno concreto.</li><li>No mezcla presupuesto inicial con ejecución.</li><li>No convierte pobreza, renta y esperanza de vida en un índice único.</li></ul>
+<p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="correcciones.html">Correcciones</a></p>
+"""
+    return layout('Diagnóstico', 'Test local del diagnóstico de servicios públicos y desigualdad en Murcia.', body, 'diagnostico.html')
+
 def home(rows: list[dict]) -> str:
     counts = {key: sum(1 for row in rows if row["ambito"] == key) for key in MODULES}
     cards = "".join(
@@ -100,7 +176,7 @@ def home(rows: list[dict]) -> str:
 <div class="card"><h2>Evolución</h2><p>Series de cinco años cuando existan; sin extrapolar huecos.</p></div>
 <div class="card"><h2>Responsabilidad</h2><p>Qué administración tiene competencia y qué parte depende del Estado o del municipio.</p></div>
 </div>
-<p class="small"><a href="metodo.html">Leer el método</a> · <a href="fuentes.html">Ver fuentes y límites</a></p>
+<p class="small"><a href="diagnostico.html">Ver diagnóstico de prueba</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout("Inicio", "Observatorio Público de la Región de Murcia: servicios públicos, recursos y desigualdades.", body, "index.html")
 
@@ -182,6 +258,7 @@ def main() -> int:
     for key in MODULES:
         slug = MODULES[key][0]
         (WEB / slug).write_text(module_page(key, rows), encoding="utf-8")
+    (WEB / "diagnostico.html").write_text(diagnostico_page(), encoding="utf-8")
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
     (WEB / "correcciones.html").write_text(corrections_page(), encoding="utf-8")
