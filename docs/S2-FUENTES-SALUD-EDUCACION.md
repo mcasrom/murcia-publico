@@ -10,7 +10,7 @@
 
 | Indicador | Organismo | Operación / tabla | Estado | Límite |
 |---|---|---|---|---|
-| Esperanza de vida al nacer | INE | Tablas de Mortalidad (operación 197); tabla exacta pendiente | **Fuente localizada; tabla pendiente** | Revisar desagregación por CCAA y año |
+| Esperanza de vida al nacer | INE | **Tabla 67234** · [HTML](https://www.ine.es/jaxiT3/Tabla.htm?t=67234) · [JSON](https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/67234?nult=1) | **Fuente validada 3/3** | 10.032 registros; Murcia y “Esperanza de vida” presentes; falta ficha de definición e ingesta |
 | Médicos por 1.000 | INE / SNS | Estadística de Profesionales Sanitarios Colegiados (operación 148); tabla pendiente | **Fuente localizada; tabla pendiente** | Separar atención primaria/especializada |
 | Camas por 1.000 | INE / SNS | Encuesta de Morbilidad Hospitalaria (operación 147); tabla pendiente | **Fuente localizada; tabla pendiente** | No confundir camas instaladas y funcionantes |
 | Gasto sanitario por habitante | MSCBS | Estadísticas de gasto sanitario público; serie pendiente | **Fuente localizada; serie pendiente** | Deflactar y declarar base |
@@ -29,6 +29,10 @@
 - `educacionyfp.gob.es`: **200**.
 - `sanidad.gob.es`: **200**.
 - No se han usado datos de prensa ni cifras provisionales.
+
+## Validación completa
+
+- **Esperanza de vida:** 3 descargas correctas de la tabla 67234; 10.032 registros; contiene Murcia y la función “Esperanza de vida”; SHA-256 `592a50a3b2eaac9f7789d6e94cd31b3249479644c74e5aad299b9a2abea1e287`. No se publica todavía: falta definir edad/sexo y periodo.
 
 ## Gate
 
