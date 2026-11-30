@@ -1,0 +1,45 @@
+{
+  "year": 2025,
+  "territory": "Región de Murcia",
+  "status": "interno; no publicado; 5 indicadores validados y 3 pendientes de fuente exacta",
+  "proteccion_social": {
+    "renta_neta_media_hogar_euros": 34155.0,
+    "renta_media_hogar_con_alquiler_imputado_euros": 39441.0,
+    "tasa_arope_porcentaje": 32.8,
+    "carencia_material_severa_porcentaje": 9.2,
+    "carencia_material_y_social_porcentaje": 19.1,
+    "carencia_material_y_social_severa_porcentaje": 9.6,
+    "desigualdad_s80_s20": 5.1,
+    "desigualdad_s80_s20_con_alquiler_imputado": 4.4
+  },
+  "salud": {
+    "esperanza_vida_anios": 83.348583,
+    "camas_por_1000_hab_total": 3.1,
+    "camas_por_1000_hab_sms": 2.08,
+    "listas_espera_quirurgica_dias_media": null
+  },
+  "educacion": {
+    "abandono_escolar_temprano_18_24_porcentaje": 20.6,
+    "gasto_por_alumno_euros": null
+  },
+  "estado_por_dato": {
+    "renta_neta_media_hogar": "validado INE 49146",
+    "renta_media_hogar_con_alquiler_imputado": "validado INE 49146; no usar mezclado con renta neta",
+    "arope": "validado INE 29288",
+    "carencia_material_severa": "validado INE 29288",
+    "carencia_material_y_social": "validado INE 68033",
+    "carencia_material_y_social_severa": "validado INE 68033",
+    "s80_s20": "validado INE 76846",
+    "s80_s20_con_alquiler_imputado": "validado INE 76846; no usar mezclado",
+    "esperanza_vida": "validado INE 67234",
+    "abandono_escolar_temprano": "pendiente de tabla EPA/MEFP exacta; 20,6 no confirmado en la página enlazada",
+    "camas": "pendiente de tabla CARM exacta; 3,10/2,08 no verificados",
+    "listas_espera": "no se publica: sin descarga estable y sin tabla verificada"
+  },
+  "limits": [
+    "No mezclar renta neta por hogar con renta media por persona ni con alquiler imputado.",
+    "No mezclar carencia material severa con carencia material y social.",
+    "No mezclar S80/S20 con y sin alquiler imputado.",
+    "Un dato pendiente no se presenta como validado."
+  ]
+}

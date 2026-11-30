@@ -75,3 +75,8 @@ S6: QA y lanzamiento en abril de 2027.
 ## Aviso
 
 Este directorio es un trabajo local. No está desplegado en `murcia.pruebapublica.com` y no debe publicarse hasta completar método, fuentes y revisión.
+
+## Revisión de datos
+
+- `data/datos_2025_conciliados.json` separa los valores 2025 verificados de los pendientes.
+- `docs/REVISION-DATOS-20261201.md` documenta por qué no se carga el bloque con 38.994 €, 25,7 %, 8,1 % ni 4,5.
