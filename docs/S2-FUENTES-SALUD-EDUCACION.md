@@ -30,6 +30,13 @@
 - `sanidad.gob.es`: **200**.
 - No se han usado datos de prensa ni cifras provisionales.
 
+## Estado S2
+
+- **1 de 7** fuentes validada: esperanza de vida (tabla 67234).
+- **6 pendientes**: médicos, camas, gasto sanitario, abandono educativo, gasto por alumno y escolarización 0–3.
+- No se inventan IDs de tabla ni se usan cifras de prensa.
+- No hay ningún dato publicable todavía.
+
 ## Validación completa
 
 - **Esperanza de vida:** 3 descargas correctas de la tabla 67234; 10.032 registros; contiene Murcia y la función “Esperanza de vida”; SHA-256 `592a50a3b2eaac9f7789d6e94cd31b3249479644c74e5aad299b9a2abea1e287`. No se publica todavía: falta definir edad/sexo y periodo.
