@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
 WEB = ROOT / "web"
 SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
-ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario")}
+ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario", "composicion")}
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
@@ -325,16 +325,41 @@ def table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
     return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
+def hemi_regional_svg(rows: list[dict]) -> str:
+    seats = [(r["grupo"], int(r["escaños"]), r["color"]) for r in rows if int(r.get("escaños") or 0) > 0]
+    total = sum(n for _, n, _ in seats)
+    rows_n = 7; radii = [54 + i * (156 - 54) / (rows_n - 1) for i in range(rows_n)]
+    raw = [total * r / sum(radii) for r in radii]
+    counts = [int(x) for x in raw]; falta = total - sum(counts)
+    for i in sorted(range(rows_n), key=lambda j: raw[j] - counts[j], reverse=True)[:falta]: counts[i] += 1
+    cx, cy = 180.0, 184.0; sequence=[]
+    for party,n,color in seats: sequence.extend([(party,color)]*n)
+    parts=[f'<svg class="hemi" viewBox="0 0 360 205" role="img" aria-label="Composición actual de la Asamblea Regional: {total} escaños">']
+    parts.append('<line x1="180" y1="20" x2="180" y2="184" stroke="#94a3b8" stroke-dasharray="3 4" opacity=".8"/><text x="180" y="14" text-anchor="middle" font-family="system-ui" font-size="9" fill="#64748b">23 · mayoría</text>')
+    i=0
+    for r,n in zip(radii,counts):
+        for j in range(n):
+            ang=3.141592653589793-(j+0.5)*3.141592653589793/n; x=cx+r*__import__("math").cos(ang); y=cy-r*__import__("math").sin(ang)
+            if i < len(sequence):
+                party,color=sequence[i]; parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.2" fill="{color}" stroke="#fff" stroke-width=".5"><title>{html.escape(party)}</title></circle>'); i+=1
+    parts.append('</svg>'); return ''.join(parts)
+
 def asamblea_page() -> str:
     ini = read_csv(ASAMBLEA["iniciativas"])
     com = read_csv(ASAMBLEA["comisiones"])
     asi = read_csv(ASAMBLEA["asistencia"])
     comp = read_csv(ASAMBLEA["componentes"])
     inv = read_csv(ASAMBLEA["inventario"])
+    comp = read_csv(ASAMBLEA["composicion"])
     cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
+    comp_html = ('<p class="muted">Sin composición cargada.</p>' if not comp else
+        '<p class="small">45 escaños · fuente: <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a> · 30-nov-2026.</p>'
+        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
     body = f"""
 <section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
 <div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
+<h2>Composición actual</h2>
+{comp_html}
 <h2>Qué hay disponible</h2>
 {f'<p class="muted">Sin inventario.</p>' if not inv else table(inv, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Nota")])}
 <h2>Decisiones e iniciativas</h2>
