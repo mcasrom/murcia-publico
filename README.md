@@ -23,8 +23,8 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - S0 cerrado: CKAN y recursos concretos accesibles; CARM/Transparencia/MurciaSalud con Radware; Asamblea 400.
 - S1: inventario de **24 indicadores candidatos**.
 - S1.1: **12 seleccionados** para el MVP; 12 descartados o en fase 2 (`docs/S1-VALIDACION-INDICADORES.md`).
-- **5 indicadores con dato 2025 validado** ya visibles en los módulos: esperanza de vida, AROPE, carencia, renta y S80/S20. El resto sigue como “sin dato”.
-- **5 indicadores tienen dato 2025 validado** en local; el resto sigue como `candidato` o `bloqueado`.
+- **15 indicadores validados** de 24; **9 pendientes** (candidatos o bloqueados). Los 5 con dato 2025 son esperanza de vida, AROPE, carencia, renta y S80/S20; el resto usa el último año disponible (2020, 2023 o 2023-24) y no se presenta como 2025.
+- `scripts/build_model.py` genera `data/indicadores_model.json`; `build_site.py` consume ese modelo. `scripts/validate.py` comprueba inventario, modelo, totales de la Asamblea y `noindex`.
 - La web se publica como **beta noindex** en `/murcia/`; no se enlaza desde la landing, no tiene sitemap y no se distribuye.
 
 ## Estructura

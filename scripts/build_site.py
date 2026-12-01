@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "indicadores.csv"
+MODEL = ROOT / "data" / "indicadores_model.json"
 WEB = ROOT / "web"
 SERIES = json.loads((ROOT / "data" / "series_2021_2025.json").read_text(encoding="utf-8"))
 ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("iniciativas", "comisiones", "asistencia", "componentes", "inventario", "composicion", "diputados")}
@@ -93,6 +94,9 @@ def fmt1k(value: float) -> str:
 
 
 def load() -> list[dict]:
+    if MODEL.exists():
+        doc = json.loads(MODEL.read_text(encoding="utf-8"))
+        return doc["indicators"]
     with DATA.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
 
@@ -205,22 +209,25 @@ def diagnostico_page() -> str:
 
 def home(rows: list[dict]) -> str:
     counts = {key: sum(1 for row in rows if row["ambito"] == key) for key in MODULES}
+    valid = {key: sum(1 for row in rows if row["ambito"] == key and row["estado"].strip().lower() == "validado") for key in MODULES}
+    valid_total = sum(valid.values())
+    pending_total = len(rows) - valid_total
     cards = "".join(
         f'<div class="card"><h2><a href="{slug}">{label}</a></h2><p>{desc}</p><p class="small">'
-        f'{counts[key]} indicadores candidatos</p></div>'
+        f'{valid[key]}/{counts[key]} validados · {counts[key] - valid[key]} pendientes</p></div>'
         for key, (slug, label, desc) in MODULES.items()
     )
     body = f"""
 <section class="hero"><p class="eyebrow">Beta pública noindex · datos en revisión</p>
 <h1>Los servicios públicos, los recursos y las desigualdades.</h1>
 <p class="lead">Observatorio regional para documentar qué falla, qué se mantiene y qué no se publica. Esta beta permite consultar el método y los datos disponibles; los huecos se muestran como huecos.</p></section>
-<div class="notice"><strong>Beta técnica:</strong> S1, inventario de indicadores. Los 24 candidatos siguen en validación de fuente, serie, comparabilidad y competencia. Los datos incompletos no se presentan como conclusiones.</div>
+<div class="notice"><strong>Estado del inventario:</strong> <strong>{valid_total}</strong> validados y <strong>{pending_total}</strong> pendientes de 24. Los pendientes siguen en validación de fuente, serie, comparabilidad y competencia; no se presentan como conclusiones.</div>
 <div class="grid">{cards}</div>
 <div class="section-title"><h2>Monitor de la región</h2></div>
 <div class="card"><h2><a href="monitor.html">Cuatro capas, una lectura</a></h2><p>Vida política, condiciones de vida, dinero público y aportaciones. KPIs con fuente, año y estado; sin índice único.</p><p class="small">Aportaciones: en preparación.</p></div>
 <div class="card"><h2><a href="municipios.html">Territorio municipal</a></h2><p>Mapa de los 45 municipios de la Región con población y variación 2016–2025. Contexto, no un índice de bienestar.</p><p class="small">Población: INE; límites: SpainLayers.</p></div>
 <div class="section-title"><h2>Vida política</h2></div>
-<div class="card"><h2><a href="asamblea.html">Asamblea Regional</a></h2><p>Composición, agenda, actas y actividad registrada del Parlamento autonómico. Monitor de observación, no una estimación de voto ni una proyección.</p><p class="small">45 escaños · 5 grupos · 144 actas de Pleno · 102 acuerdos de Junta de Portavoces</p></div>
+<div class="card"><h2><a href="asamblea.html">Asamblea Regional</a></h2><p>Composición, agenda, actas y actividad registrada del Parlamento autonómico. Monitor de observación, no una estimación de voto ni una proyección.</p><p class="small">45 escaños · 5 grupos · 207 actas (144 Pleno + 63 comisiones) · 196 acuerdos (5 Diputación + 102 Junta + 89 Mesa)</p></div>
 <div class="section-title"><h2>Qué buscará</h2></div>
 <div class="grid">
 <div class="card"><h2>Comparación</h2><p>Murcia frente a España y comunidades comparables, con la misma definición.</p></div>
@@ -299,6 +306,10 @@ def module_page(key: str, rows: list[dict]) -> str:
             f'<td><span class="status {esc(status)}">{esc(label_status)}</span><br><span class="small">{esc(estado_dato)}</span></td></tr>'
         )
     cuentas_block = ""
+    if key == "Protección social":
+        cuentas_block = '<p class="small"><strong>Dependencia:</strong> 53.234 personas con PIA reconocida; 52.829 efectivas; diferencia de 405. No son categorías intercambiables.</p>'
+    if key == "Cuentas":
+        cuentas_block = '<p class="small"><strong>0 KPI validados, 4 fuentes localizadas:</strong> presupuesto 2023, deuda, contratos 2024 y 2025. Localizado no equivale a validado ni a ejecutado.</p>'
     if key == "Salud":
         cuentas_block = """<div class="kpis">
 <div class="kpi"><b>2.585,3 M€</b><span>presupuesto sanitario inicial 2026</span></div>
@@ -307,7 +318,7 @@ def module_page(key: str, rows: list[dict]) -> str:
     if key == "Cuentas":
         social = BUDGET.get("importes_meur", {})
         social_total = sum(float(social.get(str(p), 0)) for p in (312, 313, 314))
-        cuentas_block = f"""<div class="kpis">
+        cuentas_block = '<p class="small"><strong>0 KPI validados, 4 fuentes localizadas:</strong> presupuesto 2023, deuda, contratos 2024 y 2025. Localizado no equivale a validado ni a ejecutado.</p>' + f"""<div class="kpis">
 <div class="kpi"><b>{fmt1k(BUDGET['total_meur'])} M€</b><span>presupuesto 2023</span></div>
 <div class="kpi"><b>{fmt1(social_total)} M€</b><span>programas sociales 312-314</span></div>
 <div class="kpi"><b>{fmt1k(DEBT['deuda_meur_2026'])} M€</b><span>deuda CARM 2026</span></div>
@@ -532,10 +543,11 @@ def asamblea_page() -> str:
 <div class="kpis">
 <div class="kpi"><b>{total}</b><span>escaños</span></div>
 <div class="kpi"><b>{majority}</b><span>mayoría</span></div>
-<div class="kpi"><b>{count("Actas")}</b><span>actas disponibles</span></div>
-<div class="kpi"><b>{count("Acuerdos")}</b><span>acuerdos registrados</span></div>
+<div class="kpi"><b>{count("Actas")}</b><span>actas (144 Pleno + 63 comisiones)</span></div>
+<div class="kpi"><b>{count("Acuerdos")}</b><span>acuerdos (5 + 102 + 89)</span></div>
 <div class="kpi"><b>{len(dip)}</b><span>diputados</span></div>
 </div>
+<p class="small"><strong>Cómo se construyen:</strong> 207 actas = 144 de Pleno + 63 de comisiones; 196 acuerdos = 5 de Diputación Permanente + 102 de Junta de Portavoces + 89 de Mesa. Son inventarios documentales, no decisiones ejecutadas.</p>
 <h2>Próxima actividad</h2>
 <div class="agenda">{agenda_html}</div>
 <h2>Composición actual</h2>
@@ -597,7 +609,7 @@ def monitor_page() -> str:
 <h2 id="politica">1. Vida política</h2>
 <div class="grid">
 <div class="card"><h2>Asamblea Regional</h2><p>{total} escaños · mayoría {majority} · {len(groups)} grupos.</p><div class="hemi-wrap">{hemi_regional_svg(groups)}</div>{hemi_legend(groups)}<p class="small"><a href="asamblea.html">Abrir monitor de vida política →</a></p></div>
-<div class="card"><h2>Actividad registrada</h2><p><strong>144</strong> actas de Pleno · <strong>102</strong> acuerdos de Junta · <strong>89</strong> de Mesa · <strong>5</strong> de Diputación.</p><p class="small">Decisiones, costes y asistencia: pendientes de acta. La web de la Asamblea devuelve 400 al servidor.</p><p class="small"><a href="asamblea.html">Ver agenda y composición →</a></p></div>
+<div class="card"><h2>Actividad registrada</h2><p><strong>207</strong> actas (144 Pleno + 63 comisiones) · <strong>196</strong> acuerdos (5 Diputación + 102 Junta + 89 Mesa).</p><p class="small">Decisiones, costes y asistencia: pendientes de acta. La web de la Asamblea devuelve 400 al servidor.</p><p class="small"><a href="asamblea.html">Ver agenda y composición →</a></p></div>
 </div>
 
 <h2 id="ciudadania">2. Vida de los ciudadanos</h2>
