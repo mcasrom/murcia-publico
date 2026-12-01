@@ -118,8 +118,9 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header><div class="wrap"><a class="brand" href="index.html">murcia<span>·</span>público</a><nav aria-label="Navegación principal">{nav}</nav></div></header>
+<div class="wrap"><p class="small"><strong>Beta pública noindex</strong> · datos en revisión · sin conclusiones cerradas · observación descriptiva, sin atribución política.</p></div>
 <main id="contenido" class="wrap">{body}</main>
-<footer><div class="wrap">MVP local · no publicado · observación descriptiva, sin atribución política.</div></footer>
+<footer><div class="wrap">Beta pública noindex · datos en revisión · observación descriptiva, sin atribución política.</div></footer>
 </body>
 </html>"""
 
@@ -181,8 +182,8 @@ def budget_svg() -> str:
 def diagnostico_page() -> str:
     a=OBS['indicators']; ar=SERIES['arope']; ca=SERIES['carencia']; re=SERIES['renta']
     body=f"""
-<section class="hero"><p class="eyebrow">Opción A · test local</p><h1>Murcia: renta baja, pobreza alta.</h1><p class="lead">Lectura descriptiva de 2025 y de la evolución 2021–2025. No es un índice global ni una atribución política.</p></section>
-<div class="notice"><strong>Borrador local.</strong> Página de prueba; no publicada. Datos INE de 2025 y presupuesto CARM 2023; fuentes y límites al final.</div>
+<section class="hero"><p class="eyebrow">Beta pública · test de datos</p><h1>Murcia: renta baja, pobreza alta.</h1><p class="lead">Lectura descriptiva de 2025 y de la evolución 2021–2025. No es un índice global ni una atribución política.</p></section>
+<div class="notice"><strong>Beta pública noindex.</strong> Página de prueba en revisión. Datos INE de 2025 y presupuesto CARM 2023; fuentes y límites al final.</div>
 <div class="grid">
 <div class="card"><h2>Tasa AROPE</h2><p style="font-size:2rem;margin:0"><strong>{fmt1(a['arope']['murcia'])} %</strong></p><p class="small">España {fmt1(a['arope']['national'])} % · +{fmt1(a['arope']['gap_pp'])} pp · 5.ª de 19</p></div>
 <div class="card"><h2>Renta media</h2><p style="font-size:2rem;margin:0"><strong>{fmt_int(a['renta']['murcia'])} €</strong></p><p class="small">España {fmt_int(a['renta']['national'])} € · {fmt1(a['renta']['gap_pct'])} % · 19.ª de 19</p></div>
@@ -200,7 +201,7 @@ def diagnostico_page() -> str:
 <ul><li>No es un ranking de “mejor” o “peor” comunidad.</li><li>No atribuye la situación a un gobierno concreto.</li><li>No mezcla presupuesto inicial con ejecución.</li><li>No convierte pobreza, renta y esperanza de vida en un índice único.</li></ul>
 <p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="correcciones.html">Correcciones</a></p>
 """
-    return layout('Diagnóstico', 'Test local del diagnóstico de servicios públicos y desigualdad en Murcia.', body, 'diagnostico.html')
+    return layout('Diagnóstico', 'Beta pública del diagnóstico de servicios públicos y desigualdad en Murcia.', body, 'diagnostico.html')
 
 def home(rows: list[dict]) -> str:
     counts = {key: sum(1 for row in rows if row["ambito"] == key) for key in MODULES}
@@ -210,10 +211,10 @@ def home(rows: list[dict]) -> str:
         for key, (slug, label, desc) in MODULES.items()
     )
     body = f"""
-<section class="hero"><p class="eyebrow">MVP B · En construcción local</p>
+<section class="hero"><p class="eyebrow">Beta pública noindex · datos en revisión</p>
 <h1>Los servicios públicos, los recursos y las desigualdades.</h1>
-<p class="lead">Observatorio regional para documentar qué falla, qué se mantiene y qué no se publica. Esta versión es un esqueleto de método e indicadores: no hay cifras publicadas.</p></section>
-<div class="notice"><strong>Estado:</strong> S1, inventario de indicadores. Los 24 candidatos están pendientes de validación de fuente, serie, comparabilidad y competencia. No se publica ningún dato hasta completar esa puerta.</div>
+<p class="lead">Observatorio regional para documentar qué falla, qué se mantiene y qué no se publica. Esta beta permite consultar el método y los datos disponibles; los huecos se muestran como huecos.</p></section>
+<div class="notice"><strong>Beta técnica:</strong> S1, inventario de indicadores. Los 24 candidatos siguen en validación de fuente, serie, comparabilidad y competencia. Los datos incompletos no se presentan como conclusiones.</div>
 <div class="grid">{cards}</div>
 <div class="section-title"><h2>Monitor de la región</h2></div>
 <div class="card"><h2><a href="monitor.html">Cuatro capas, una lectura</a></h2><p>Vida política, condiciones de vida, dinero público y aportaciones. KPIs con fuente, año y estado; sin índice único.</p><p class="small">Aportaciones: en preparación.</p></div>
@@ -367,7 +368,7 @@ def sources_page() -> str:
 def corrections_page() -> str:
     body = """
 <section class="hero"><p class="eyebrow">Correcciones</p><h1>Si un dato está mal, se corrige y se dice.</h1></section>
-<p>Este MVP no publica cifras. Cuando lo haga, cada corrección tendrá fecha, dato anterior, dato nuevo, fuente y explicación.</p>
+<p>Esta beta no presenta cifras cerradas. Cada corrección tendrá fecha, dato anterior, dato nuevo, fuente y explicación.</p>
 <div class="card"><h2>Canal</h2><p>Las correcciones se enviarán desde la página de contacto del ecosistema y quedarán registradas aquí.</p></div>
 <p class="small">No se borra una corrección: se conserva el rastro.</p>
 """
@@ -376,8 +377,8 @@ def corrections_page() -> str:
 
 def investigacion_page() -> str:
     body = """
-<section class="hero"><p class="eyebrow">Opción A · investigación local</p><h1>La brecha de renta que no se cierra.</h1><p class="lead">Murcia no es la comunidad más desigual. Es una de las que tiene la renta media más baja y una pobreza persistente por encima de España. Esa combinación es la historia.</p></section>
-<div class="notice"><strong>Borrador local de test.</strong> Sin publicar, sin dominio y sin conclusiones definitivas. Los datos son de 2025; la serie, 2021–2025.</div>
+<section class="hero"><p class="eyebrow">Beta pública · investigación en revisión</p><h1>La brecha de renta que no se cierra.</h1><p class="lead">Murcia no es la comunidad más desigual. Es una de las que tiene la renta media más baja y una pobreza persistente por encima de España. Esa combinación es la historia.</p></section>
+<div class="notice"><strong>Beta pública noindex.</strong> Sin conclusiones definitivas. Los datos son de 2025; la serie, 2021–2025.</div>
 
 <h2>El dato que ordena la historia</h2>
 <p>En 2025, la renta neta media por persona en Murcia fue de <strong>12.554 €</strong>. La media española fue de <strong>15.620 €</strong>: <strong>3.066 € menos</strong>, un <strong>19,6 %</strong> por debajo. Entre las 19 comunidades y ciudades autónomas, Murcia ocupa la última posición en este indicador.</p>
@@ -432,7 +433,7 @@ def investigacion_page() -> str:
 <li><a href="https://datosabiertos.carm.es/odata/Economia/be1309_deuda.csv">CARM · Deuda anual</a></li>
 <li><a href="https://datosabiertos.carm.es/odata/transparencia/ECONO_DeudaAnual_importe_habitante.csv">CARM · Deuda por habitante</a></li>
 </ul>
-<p class="small">Test local. No publicado. <a href="diagnostico.html">Volver al diagnóstico</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
+<p class="small">Beta pública noindex. Datos en revisión. <a href="diagnostico.html">Volver al diagnóstico</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout("Investigación", "La brecha de renta y pobreza en Murcia: lectura descriptiva y límites.", body, "investigacion.html")
 
@@ -570,8 +571,8 @@ def monitor_page() -> str:
     a = OBS["indicators"]
     x = EXTRA
     body = f"""
-<section class="hero"><p class="eyebrow">Opción A · monitor local</p><h1>La región en cuatro capas.</h1><p class="lead">Vida política, condiciones de vida, dinero público y aportaciones. Cada dato lleva año, fuente y estado. No hay índice global ni atribución política.</p></section>
-<div class="notice"><strong>Panel local, no publicado.</strong> Los huecos se muestran como huecos. Las aportaciones están en preparación: no hay cifras hasta fijar la definición y la fuente.</div>
+<section class="hero"><p class="eyebrow">Beta pública · monitor en revisión</p><h1>La región en cuatro capas.</h1><p class="lead">Vida política, condiciones de vida, dinero público y aportaciones. Cada dato lleva año, fuente y estado. No hay índice global ni atribución política.</p></section>
+<div class="notice"><strong>Beta pública noindex.</strong> Los huecos se muestran como huecos. Las aportaciones están en preparación: no hay cifras hasta fijar la definición y la fuente.</div>
 
 <div class="kpis">
 <div class="kpi"><b>{total}</b><span>escaños</span></div>

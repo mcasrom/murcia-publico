@@ -1,6 +1,6 @@
 # murcia-publico · MVP B
 
-Observatorio Público de la Región de Murcia. **Esqueleto local del S1**, sin datos publicados y sin despliegue.
+Observatorio Público de la Región de Murcia. **Beta pública noindex del S1**, sin distribución y con datos en revisión. URL: `https://www.pruebapublica.com/murcia/`.
 
 ## Tesis
 
@@ -25,7 +25,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - S1.1: **12 seleccionados** para el MVP; 12 descartados o en fase 2 (`docs/S1-VALIDACION-INDICADORES.md`).
 - **5 indicadores con dato 2025 validado** ya visibles en los módulos: esperanza de vida, AROPE, carencia, renta y S80/S20. El resto sigue como “sin dato”.
 - **5 indicadores tienen dato 2025 validado** en local; el resto sigue como `candidato` o `bloqueado`.
-- **Ningún indicador está publicado**: la web es local, `noindex` y no se despliega.
+- La web se publica como **beta noindex** en `/murcia/`; no se enlaza desde la landing, no tiene sitemap y no se distribuye.
 
 ## Estructura
 
@@ -74,7 +74,7 @@ S6: QA y lanzamiento en abril de 2027.
 
 ## Aviso
 
-Este directorio es un trabajo local. No está desplegado en `murcia.pruebapublica.com` y no debe publicarse hasta completar método, fuentes y revisión.
+Beta pública **noindex** en `https://www.pruebapublica.com/murcia/`. No está enlazada desde la landing ni en sitemap/social. No es un lanzamiento oficial: los datos siguen en revisión.
 
 ## Revisión de datos
 
