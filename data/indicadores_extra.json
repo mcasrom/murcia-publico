@@ -1,0 +1,50 @@
+{
+  "renta_hogar": {
+    "label": "Renta neta media por hogar",
+    "murcia": 34155.0,
+    "national": 38994.0,
+    "gap_eur": -4839.0,
+    "year": 2025,
+    "table": 49146,
+    "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=49146",
+    "unit": "euros"
+  },
+  "baja_intensidad": {
+    "label": "Baja intensidad de trabajo",
+    "murcia": 9.5,
+    "national": 8.0,
+    "gap_pp": 1.5,
+    "year": 2025,
+    "table": 29288,
+    "url": "https://www.ine.es/jaxiT3/Tabla.htm?t=29288",
+    "unit": "%"
+  },
+  "camas": {
+    "label": "Camas en funcionamiento por 1.000 habitantes",
+    "murcia": 3.1,
+    "national": null,
+    "year": 2020,
+    "url": "https://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU261/xml/xml9.xml",
+    "unit": "ratio",
+    "note": "Último año publicado en PU261: 2020. No es un dato de 2025."
+  },
+  "educacion_abandono": {
+    "label": "Abandono educativo temprano",
+    "murcia": 20.58,
+    "national": 12.8,
+    "gap_pp": 7.78,
+    "year": 2025,
+    "url": "https://estadisticas.educacion.gob.es/EducaJaxiPx/Datos.htm?path=/laborales/epa/indi/l0/&file=indi_01.px",
+    "unit": "%",
+    "note": "EPA/MEFP; 18-24 años; ambos sexos; tabla por comunidad autónoma."
+  },
+  "medicos_hospitalarios": {
+    "label": "Médicos hospitalarios por 1.000 habitantes",
+    "murcia": 2.642,
+    "national": null,
+    "year": 2020,
+    "url": "http://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU260/excel/sec8.xls",
+    "unit": "ratio",
+    "note": "CARM · Indicadores Hospitalarios, PU260, tabla 7. Último año: 2020. No incluye atención primaria."
+  }
+}

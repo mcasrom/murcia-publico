@@ -1,20 +1,20 @@
 id,ambito,indicador,definicion,fuente,unidad,ambito_territorial,periodo,comparabilidad_ccaa,serie_5a,estado,nota
-salud-esperanza-vida,Salud,Esperanza de vida al nacer,Media de años que se espera vivir al nacer,INE,años,CARM,Anual,Sí,Por verificar,candidato,Definición INE; validar tabla y última actualización
-salud-medicos-1000,Salud,Médicos por 1.000 habitantes,Profesionales en ejercicio por población,INE / SNS,por 1.000,CARM,Anual,Sí,Por verificar,candidato,Separar atención primaria y especializada
+salud-esperanza-vida,Salud,Esperanza de vida al nacer,Media de años que se espera vivir al nacer,INE,años,CARM,Anual,Sí,Por verificar,validado,Tabla 67234; 2025; validada
+salud-medicos-1000,Salud,Médicos hospitalarios por 1.000 habitantes,Profesionales en ejercicio por población,CARM / CREM,por 1.000,CARM,Anual,Sí,Por verificar,validado,"PU260, tabla 7; último dato 2020; no incluye atención primaria"
 salud-gasto-hab,Salud,Gasto sanitario público por habitante,Gasto público sanitario consolidado por población,MSCBS / IGAE,euros por habitante,CARM,Anual,Sí,Por verificar,candidato,Deflactar si se compara en el tiempo
 salud-espera-quirurgica,Salud,Demora media quirúrgica,Días de espera estructural para intervención,SISLE / SMS,días,CARM,Semestral,Sí,Por verificar,bloqueado,Portal MurciaSalud con Radware; buscar descarga oficial
 salud-consultas-areas,Salud,Consultas en áreas de salud,Actividad asistencial por área de salud,CARM Open Data,consultas,CARM,Anual,Parcial,Por verificar,candidato,XLS accesible en econet; validar cobertura y definición
-salud-camas-1000,Salud,Camas hospitalarias por 1.000 habitantes,Camas en funcionamiento por población,INE / SNS,camas por 1.000,CARM,Anual,Sí,Por verificar,candidato,No confundir camas instaladas y funcionantes
-edu-abandono-temprano,Educación,Abandono educativo temprano,Porcentaje de 18-24 años sin secundaria postobligatoria,INE / EPA,%,CARM,Anual,Sí,Por verificar,candidato,Comparar misma definición EPA
+salud-camas-1000,Salud,Camas hospitalarias por 1.000 habitantes,Camas en funcionamiento por población,CARM / CREM,camas por 1.000,CARM,Anual,Sí,Por verificar,validado,PU261; último dato 2020; no confundir con 2025
+edu-abandono-temprano,Educación,Abandono educativo temprano,Porcentaje de 18-24 años sin secundaria postobligatoria,MEFP / EPA,%,CARM,Anual,Sí,Por verificar,validado,EPA 2025; 18-24 años; tabla por CCAA
 edu-gasto-alumno,Educación,Gasto público educativo por alumno,Gasto público por estudiante,MEFP / INE,euros por alumno,CARM,Anual,Sí,Por verificar,candidato,Definir etapa y si incluye conciertos
 edu-escolarizacion-0-3,Educación,Escolarización de 0 a 3 años,Alumnado matriculado sobre población de 0-3,MEFP / INE,%,CARM,Anual,Sí,Por verificar,candidato,Revisar denominador y titularidad
 edu-idoneidad-15,Educación,Tasa de idoneidad a los 15 años,Alumnado en curso teórico correspondiente,MEFP,%,CARM,Anual,Sí,Por verificar,candidato,No es resultado PISA
 edu-pisa,Educación,Resultados PISA,"Competencia en lectura, matemáticas y ciencias",OCDE / INE,puntos,CARM,Trienal,Sí,Por verificar,candidato,Murcia tiene muestra regional; revisar tamaño
-pobreza-arope,Protección social,Tasa AROPE,Riesgo de pobreza o exclusión social,INE / ECV,%,CARM,Anual,Sí,Por verificar,candidato,Definición UE; no sumar con carencia
-pobreza-carencia,Protección social,Carencia material y social severa,Hogares con privación en varios indicadores,INE / ECV,%,CARM,Anual,Sí,Por verificar,candidato,No confundir con AROPE
-pobreza-baja-intensidad,Protección social,Baja intensidad de trabajo,Hogares con empleo por debajo del umbral,INE / ECV,%,CARM,Anual,Sí,Por verificar,candidato,Es un componente de AROPE
-pobreza-renta-hogar,Protección social,Renta media por hogar,Renta neta media anual por hogar,INE / ADRH,euros,CARM,Anual,Parcial,Por verificar,candidato,Revisar año y ámbito municipal/regional
-pobreza-s80-s20,Protección social,Desigualdad S80/S20,Ratio de renta del quintil superior frente al inferior,INE / ECV,ratio,CARM,Anual,Sí,Por verificar,candidato,No usar como índice global
+pobreza-arope,Protección social,Tasa AROPE,Riesgo de pobreza o exclusión social,INE / ECV,%,CARM,Anual,Sí,Por verificar,validado,Tabla 29288; 2025; definición UE
+pobreza-carencia,Protección social,Carencia material y social,Hogares con privación en varios indicadores,INE / ECV,%,CARM,Anual,Sí,Por verificar,validado,Tabla 68033; 2025; no confundir con carencia severa
+pobreza-baja-intensidad,Protección social,Baja intensidad de trabajo,Hogares con empleo por debajo del umbral,INE / ECV,%,CARM,Anual,Sí,Por verificar,validado,Tabla 29288; 2025; hogares con baja intensidad
+pobreza-renta-hogar,Protección social,Renta media por hogar,Renta neta media anual por hogar,INE / ECV,euros,CARM,Anual,Parcial,Por verificar,validado,Tabla 49146; 2025; renta neta media por hogar
+pobreza-s80-s20,Protección social,Desigualdad S80/S20,Ratio de renta del quintil superior frente al inferior,INE / ECV,ratio,CARM,Anual,Sí,Por verificar,validado,Tabla 76846; 2025; no usar como índice global
 dependencia-beneficiarios,Protección social,Personas beneficiarias de dependencia,Personas con prestación o servicio reconocido,IMSERSO / CARM,personas,CARM,Mensual,Sí,Por verificar,candidato,Separar grado y tipo de prestación
 dependencia-espera,Protección social,Lista de espera de dependencia,Personas pendientes de resolución o prestación,IMSERSO / CARM,personas,CARM,Mensual,Sí,Por verificar,bloqueado,Validar descarga oficial; no usar prensa
 dependencia-ayuda-domicilio,Protección social,Servicio de ayuda a domicilio,Personas atendidas y horas prestadas,IMSERSO / CARM,personas / horas,CARM,Anual,Sí,Por verificar,candidato,Distinguir solicitado y efectivamente prestado

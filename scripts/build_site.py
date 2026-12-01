@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,7 @@ ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("in
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
+EXTRA = json.loads((ROOT / "data" / "indicadores_extra.json").read_text(encoding="utf-8"))
 
 MODULES = {
     "Salud": ("salud.html", "Salud pública", "Atención primaria, espera, recursos y actividad asistencial."),
@@ -23,6 +26,7 @@ MODULES = {
     "Cuentas": ("cuentas.html", "Cuentas públicas", "Presupuesto, ejecución y contratación como dimensión explicativa."),
 }
 STATUS = {
+    "validado": "Validado",
     "candidato": "Por verificar",
     "bloqueado": "Bloqueado",
     "por_verificar": "Por verificar",
@@ -50,6 +54,11 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem
 @media(max-width:650px){header .wrap{align-items:flex-start;padding:12px 0}nav{font-size:.82rem;gap:9px}}
 
 .hemi-wrap{max-width:760px;margin:8px auto 4px;padding:4px 0}.hemi{display:block;width:100%;height:auto}.hemi-legend{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;align-items:center;margin:4px 0 16px;color:#334155;font-size:.86rem}.hemi-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}.hemi-legend b{font-variant-numeric:tabular-nums;color:#0f172a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.kpi{border:1px solid var(--line);padding:14px;background:#fff}.kpi b{display:block;font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums}.kpi span{display:block;color:var(--muted);font-size:.78rem;margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
+.chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:99px;font-size:.75rem;background:var(--paper);color:#334155}.chip.next{background:#ecfdf5;border-color:#a7f3d0;color:#166534}.chip.done{background:#f1f5f9;color:#475569}
+.agenda{display:grid;gap:10px;margin:16px 0}.agenda-item{display:flex;gap:14px;align-items:flex-start;border-left:3px solid var(--line);padding:10px 14px;background:#fff}.agenda-item.next{border-left-color:#166534}.agenda-item.done{border-left-color:#94a3b8}.agenda-item b{display:block}.agenda-item time{min-width:108px;color:var(--muted);font-size:.82rem}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
 """
 
 
@@ -79,9 +88,9 @@ def load() -> list[dict]:
 
 
 def layout(title: str, description: str, body: str, current: str = "") -> str:
-    links = [("index.html", "Inicio", "index.html")]
+    links = [("index.html", "Inicio", "index.html"), ("monitor.html", "Monitor", "monitor.html")]
     links += [(slug, label, slug) for slug, label, _ in MODULES.values()]
-    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("asamblea.html", "Asamblea", "asamblea.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
+    links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("asamblea.html", "Vida política", "asamblea.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
     nav = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
@@ -100,7 +109,7 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header><div class="wrap"><a class="brand" href="index.html">murcia<span>·</span>público</a><nav aria-label="Navegación principal">{nav}</nav></div></header>
 <main id="contenido" class="wrap">{body}</main>
-<footer><div class="wrap">MVP local en construcción · S1 · No publicado · Datos candidatos, no cifras publicadas.</div></footer>
+<footer><div class="wrap">MVP local · no publicado · observación descriptiva, sin atribución política.</div></footer>
 </body>
 </html>"""
 
@@ -173,6 +182,10 @@ def home(rows: list[dict]) -> str:
 <p class="lead">Observatorio regional para documentar qué falla, qué se mantiene y qué no se publica. Esta versión es un esqueleto de método e indicadores: no hay cifras publicadas.</p></section>
 <div class="notice"><strong>Estado:</strong> S1, inventario de indicadores. Los 24 candidatos están pendientes de validación de fuente, serie, comparabilidad y competencia. No se publica ningún dato hasta completar esa puerta.</div>
 <div class="grid">{cards}</div>
+<div class="section-title"><h2>Monitor de la región</h2></div>
+<div class="card"><h2><a href="monitor.html">Cuatro capas, una lectura</a></h2><p>Vida política, condiciones de vida, dinero público y aportaciones. KPIs con fuente, año y estado; sin índice único.</p><p class="small">Aportaciones: en preparación.</p></div>
+<div class="section-title"><h2>Vida política</h2></div>
+<div class="card"><h2><a href="asamblea.html">Asamblea Regional</a></h2><p>Composición, agenda, actas y actividad registrada del Parlamento autonómico. Monitor de observación, no una estimación de voto ni una proyección.</p><p class="small">45 escaños · 5 grupos · 144 actas de Pleno · 102 acuerdos de Junta de Portavoces</p></div>
 <div class="section-title"><h2>Qué buscará</h2></div>
 <div class="grid">
 <div class="card"><h2>Comparación</h2><p>Murcia frente a España y comunidades comparables, con la misma definición.</p></div>
@@ -187,9 +200,13 @@ def home(rows: list[dict]) -> str:
 OBS_MAP = {
     "salud-esperanza-vida": "esperanza_vida",
     "pobreza-arope": "arope",
+    "edu-abandono-temprano": "educacion_abandono",
     "pobreza-carencia": "carencia",
-    "pobreza-renta-hogar": "renta",
+    "pobreza-renta-hogar": "renta_hogar",
+    "pobreza-baja-intensidad": "baja_intensidad",
     "pobreza-s80-s20": "s80_s20",
+    "salud-camas-1000": "camas",
+    "salud-medicos-1000": "medicos_hospitalarios",
 }
 
 def module_page(key: str, rows: list[dict]) -> str:
@@ -199,24 +216,29 @@ def module_page(key: str, rows: list[dict]) -> str:
     for row in items:
         status = row["estado"].strip().lower()
         label_status = STATUS.get(status, row["estado"])
-        obs = OBS.get("indicators", {}).get(OBS_MAP.get(row["id"]))
+        obs = OBS.get("indicators", {}).get(OBS_MAP.get(row["id"])) or EXTRA.get(OBS_MAP.get(row["id"]))
         if obs:
-            if key == "Salud":
+            if obs.get("unit") == "años":
                 murcia = fmt2(obs["murcia"]) + " años"
                 nacional = fmt2(obs["national"]) + " años"
-                diferencia = ("+" if obs["gap_years"] >= 0 else "") + fmt2(obs["gap_years"]) + " años"
+                gap = obs.get("gap_years", 0)
+                diferencia = ("+" if gap >= 0 else "−") + fmt2(abs(gap)) + " años"
+            elif obs.get("unit") == "euros":
+                murcia = fmt_int(obs["murcia"]) + " €"
+                nacional = fmt_int(obs["national"]) + " €"
+                gap = obs.get("gap_eur", 0)
+                diferencia = ("+" if gap >= 0 else "−") + fmt_int(abs(gap)) + " €"
+            elif obs.get("unit") == "ratio":
+                murcia = fmt2(obs["murcia"])
+                nacional = "—" if obs.get("national") is None else fmt2(obs["national"])
+                diferencia = "—"
             else:
-                if obs.get("unit") == "euros":
-                    murcia = fmt_int(obs["murcia"]) + " €"
-                    nacional = fmt_int(obs["national"]) + " €"
-                    gap = obs.get("gap_eur", 0)
-                    diferencia = ("+" if gap >= 0 else "−") + fmt_int(abs(gap)) + " €"
-                else:
-                    murcia = fmt1(obs["murcia"]) + (" %" if obs.get("unit") == "%" else "")
-                    nacional = fmt1(obs["national"]) + (" %" if obs.get("unit") == "%" else "")
-                    gap = obs.get("gap_pp", obs.get("gap", 0))
-                    diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + (" pp" if obs.get("unit") == "%" else "")
-            estado_dato = "2025 · validado"
+                murcia = fmt1(obs["murcia"]) + (" %" if obs.get("unit") == "%" else "")
+                nacional = fmt1(obs["national"]) + (" %" if obs.get("unit") == "%" else "")
+                gap = obs.get("gap_pp", obs.get("gap", 0))
+                diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + (" pp" if obs.get("unit") == "%" else "")
+            year = obs.get("year", 2025)
+            estado_dato = f"{year} · validado" + (" · último disponible" if obs.get("note") else "")
         else:
             murcia = nacional = diferencia = "sin dato"
             estado_dato = "pendiente"
@@ -226,10 +248,27 @@ def module_page(key: str, rows: list[dict]) -> str:
             f'<td>{esc(murcia)}</td><td>{esc(nacional)}</td><td>{esc(diferencia)}</td>'
             f'<td><span class="status {esc(status)}">{esc(label_status)}</span><br><span class="small">{esc(estado_dato)}</span></td></tr>'
         )
+    cuentas_block = ""
+    if key == "Salud":
+        cuentas_block = """<div class="kpis">
+<div class="kpi"><b>2.585,3 M€</b><span>presupuesto sanitario inicial 2026</span></div>
+<div class="kpi"><b>2020</b><span>último año de camas y médicos</span></div>
+</div><p class="small">Presupuesto sanitario inicial de la CARM, no ejecución. Las tasas de camas y médicos hospitalarios son de 2020, el último año publicado en la tabla. No se mezclan con 2026.</p>"""
+    if key == "Cuentas":
+        social = BUDGET.get("importes_meur", {})
+        social_total = sum(float(social.get(str(p), 0)) for p in (312, 313, 314))
+        cuentas_block = f"""<div class="kpis">
+<div class="kpi"><b>{fmt1k(BUDGET['total_meur'])} M€</b><span>presupuesto 2023</span></div>
+<div class="kpi"><b>{fmt1(social_total)} M€</b><span>programas sociales 312-314</span></div>
+<div class="kpi"><b>{fmt1k(DEBT['deuda_meur_2026'])} M€</b><span>deuda CARM 2026</span></div>
+<div class="kpi"><b>{fmt_int(DEBT['deuda_por_habitante_2025'])} €</b><span>deuda/hab. 2025</span></div>
+<div class="kpi"><b>{fmt1(DEBT['deuda_pib_2025'])} %</b><span>deuda/PIB 2025</span></div>
+</div><p class="small">Presupuesto inicial 2023, no ejecución. Deuda anual de la CARM, no consolidada. Los importes sociales no equivalen a gasto social consolidado.</p>"""
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
-<div class="notice"><strong>Datos 2025 cuando hay fuente validada.</strong> Los indicadores sin dato exacto se muestran como “sin dato”: no se rellenan con prensa ni estimaciones.</div>
-<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia 2025</th><th>España 2025</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></div>
+<div class="notice"><strong>Datos cuando hay fuente validada.</strong> Los indicadores sin dato exacto se muestran como “sin dato”: no se rellenan con prensa ni estimaciones.</div>
+{cuentas_block}
+<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia (último)</th><th>España (último)</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></div>
 <p class="small"><a href="index.html">Volver al inicio</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout(label, desc, body, slug)
@@ -387,40 +426,151 @@ def hemi_regional_svg(rows: list[dict]) -> str:
 
 
 def asamblea_page() -> str:
+    comp = read_csv(ASAMBLEA["composicion"])
+    dip = read_csv(ASAMBLEA["diputados"])
+    inv = read_csv(ASAMBLEA["inventario"])
     ini = read_csv(ASAMBLEA["iniciativas"])
     com = read_csv(ASAMBLEA["comisiones"])
     asi = read_csv(ASAMBLEA["asistencia"])
-    comp = read_csv(ASAMBLEA["componentes"])
-    inv = read_csv(ASAMBLEA["inventario"])
-    comp = read_csv(ASAMBLEA["composicion"])
-    dip = read_csv(ASAMBLEA["diputados"])
-    cost = [row for row in ini if row.get("coste_estado") in {"documentado", "estimado"}]
+    total = sum(int(row.get("escaños") or 0) for row in comp)
+    majority = total // 2 + 1
+    groups = []
+    for row in sorted(comp, key=lambda r: -int(r.get("escaños") or 0)):
+        n = int(row.get("escaños") or 0)
+        groups.append({**row, "cuota": f"{(n / total * 100):.1f}".replace(".", ",") + " %", "bar": f"{(n / total * 100):.1f}"})
+    def count(tipo, elemento=None):
+        return sum(int(row.get("unidades") or 0) for row in inv if row.get("tipo") == tipo and (elemento is None or row.get("elemento") == elemento))
+    plenos = next((row for row in inv if row.get("tipo") == "Actas" and row.get("elemento") == "Pleno"), {})
+    agenda = [row for row in inv if row.get("tipo") == "Agenda"]
+    months = {"ene":1,"feb":2,"mar":3,"abr":4,"may":5,"jun":6,"jul":7,"ago":8,"sep":9,"oct":10,"nov":11,"dic":12}
+    today = dt.date.today()
+    def agenda_meta(note: str):
+        m = re.search(r"(\d{2})-([a-z]{3})-(\d{4})", note or "", re.I)
+        if not m:
+            return None, "sin fecha"
+        try:
+            d = dt.date(int(m.group(3)), months[m.group(2).lower()], int(m.group(1)))
+        except (KeyError, ValueError):
+            return None, "fecha no válida"
+        return d, ("celebrada" if d < today else "próxima" if d > today else "hoy")
+    agenda_html = ""
+    for row in agenda:
+        d, status = agenda_meta(row.get("nota", ""))
+        cls = "next" if status in ("próxima", "hoy") else "done"
+        label = {"próxima": "Próxima", "hoy": "Hoy", "celebrada": "Celebrada"}.get(status, status)
+        agenda_html += f'<div class="agenda-item {cls}"><time>{esc(row.get("nota", ""))}</time><div><b>{esc(row.get("elemento", ""))}</b><span class="chip {cls}">{esc(label)}</span></div></div>'
+    if not agenda_html:
+        agenda_html = '<p class="muted">Sin agenda cargada.</p>'
     comp_html = ('<p class="muted">Sin composición cargada.</p>' if not comp else
         '<p class="small">45 escaños · fuente: <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a> · 30-nov-2026.</p>'
-        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + hemi_legend(comp) + '<p class="small"><strong>Mayoría: 23 de 45 escaños.</strong> No se dibuja una línea de mayoría: en un hemiciclo no funciona como frontera izquierda/derecha. Los bloques van de izquierda a derecha como PSOE · Podemos · Mixto · VOX · PP.</p>' + table(comp, [("grupo","Grupo"),("escaños","Escaños")]))
+        '<div class="hemi-wrap">' + hemi_regional_svg(comp) + '</div>' + hemi_legend(comp) +
+        f'<div class="kpis"><div class="kpi"><b>{total}</b><span>escaños</span></div><div class="kpi"><b>{majority}</b><span>mayoría</span></div><div class="kpi"><b>{len(comp)}</b><span>grupos</span></div><div class="kpi"><b>{sum(int(r.get("escaños") or 0) for r in comp if r.get("grupo") in ("PP", "VOX"))}</b><span>PP + VOX</span></div></div>' +
+        '<p class="small"><strong>Mayoría: 23 de 45 escaños.</strong> No se dibuja una línea de mayoría: en un hemiciclo no funciona como frontera izquierda/derecha. Los bloques van de izquierda a derecha como PSOE · Podemos · Mixto · VOX · PP. La aritmética no es una coalición.</p>' +
+        table(groups, [("grupo", "Grupo"), ("escaños", "Escaños"), ("cuota", "Cuota"),]) +
+        ''.join(f'<div class="bar" aria-label="{esc(r["grupo"])}: {r["cuota"]}"><i style="width:{r["bar"]}%;background:{esc(r["color"])}"></i></div>' for r in groups))
+    activity = [
+        {**row, "estado": "actividad registrada"} for row in inv if row.get("tipo") in ("Actas", "Acuerdos")
+    ]
     body = f"""
-<section class="hero"><p class="eyebrow">Asamblea Regional · seguimiento manual</p><h1>Decisiones, comisiones y asistencia.</h1><p class="lead">Registro de actividad parlamentaria y de los gastos que puedan documentarse. Sin automatización de la web de la Asamblea mientras devuelva 400 al servidor.</p></section>
-<div class="notice"><strong>Sin datos cargados.</strong> Esta página es el esqueleto de la tabla. Las decisiones y costes se incorporan a mano desde documentos oficiales; no se inventan cifras.</div>
+<section class="hero"><p class="eyebrow">Murcia · observación de la vida política</p><h1>La Asamblea, a la vista.</h1><p class="lead">Monitor de la Asamblea Regional: composición, agenda, actas y actividad documentada. No es una encuesta, no es una proyección electoral y no atribuye intenciones.</p></section>
+<div class="notice"><strong>Monitor en construcción.</strong> La composición y el inventario están cargados. Las decisiones, los costes y la asistencia todavía no: no se rellenan con prensa ni con estimaciones. La Asamblea devuelve 400 al servidor; la vía es manual o fase 2.</div>
+<div class="kpis">
+<div class="kpi"><b>{total}</b><span>escaños</span></div>
+<div class="kpi"><b>{majority}</b><span>mayoría</span></div>
+<div class="kpi"><b>{count("Actas")}</b><span>actas disponibles</span></div>
+<div class="kpi"><b>{count("Acuerdos")}</b><span>acuerdos registrados</span></div>
+<div class="kpi"><b>{len(dip)}</b><span>diputados</span></div>
+</div>
+<h2>Próxima actividad</h2>
+<div class="agenda">{agenda_html}</div>
 <h2>Composición actual</h2>
 {comp_html}
-<h2>Diputados por grupo</h2>
-{f'<p class="muted">Sin nómina cargada.</p>' if not dip else table(dip, [("nombre","Nombre"),("grupo","Grupo")])}
-<h2>Qué hay disponible</h2>
-{f'<p class="muted">Sin inventario.</p>' if not inv else table(inv, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Nota")])}
+<h2>Qué se puede observar</h2>
+<div class="grid">
+<div class="card"><h2>Actividad</h2><p>Plenos, comisiones, proposiciones y acuerdos. Lo que se debate y lo que se aprueba.</p></div>
+<div class="card"><h2>Decisión</h2><p>Quién vota qué, con qué resultado y con qué documento oficial. Sin documento no hay ficha.</p></div>
+<div class="card"><h2>Dinero</h2><p>Coste de una decisión cuando exista documento presupuestario. Si no, “sin costear”.</p></div>
+<div class="card"><h2>Asistencia</h2><p>Presencia en órganos y sesiones, solo si el acta la documenta. No se deduce del hemiciclo.</p></div>
+</div>
+<h2>Actividad registrada</h2>
+{f'<p class="muted">Sin inventario.</p>' if not activity else table(activity, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Detalle"),("fuente_url","Fuente")])}
+<details><summary>Ver nómina de diputados ({len(dip)})</summary>{f'<p class="muted">Sin nómina cargada.</p>' if not dip else table(dip, [("nombre","Nombre"),("grupo","Grupo"),("fuente_url","Fuente")])}</details>
 <h2>Decisiones e iniciativas</h2>
-{f'<p class="muted">Aún no hay filas.</p>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("estado","Estado"),("resultado","Resultado")])}
-<h2>Gastos de decisiones</h2>
-{f'<p class="muted">Aún no hay costes documentados. Una decisión sin documento oficial queda como “sin costear”.</p>' if not cost else table(cost, [("fecha","Fecha"),("titulo","Decisión"),("coste_eur","Coste"),("coste_estado","Estado"),("coste_fuente","Fuente")])}
+{f'<div class="notice"><strong>Sin filas cargadas.</strong> No hay decisiones, resultados ni costes verificados en esta página. Se incorporarán solo desde actas o documentos oficiales.</div>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("estado","Estado"),("resultado","Resultado")])}
 <h2>Comisiones</h2>
-{f'<p class="muted">Aún no hay comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes")])}
-<h2>Composición</h2>
-{f'<p class="muted">Aún no hay composición cargada.</p>' if not comp else table(comp, [("miembro","Miembro"),("grupo","Grupo"),("cargo","Cargo")])}
+{f'<p class="muted">Sin comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes")])}
 <h2>Asistencia</h2>
-{f'<p class="muted">Aún no hay asistencia cargada.</p>' if not asi else table(asi, [("fecha","Fecha"),("organo","Órgano"),("miembro","Miembro"),("grupo","Grupo"),("asistencia","Asistencia")])}
-<div class="notice"><strong>Límite:</strong> la Asamblea no ofrece hoy una vía automática estable desde el servidor. Esto es un registro manual hasta que exista una fuente oficial descargable.</div>
-<p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="diagnostico.html">Diagnóstico</a></p>
+{f'<p class="muted">Sin asistencia cargada. No se infiere del hemiciclo.</p>' if not asi else table(asi, [("fecha","Fecha"),("organo","Órgano"),("miembro","Miembro"),("grupo","Grupo"),("asistencia","Asistencia")])}
+<div class="notice"><strong>Límite:</strong> la Asamblea no ofrece hoy una vía automática estable desde el servidor. El monitor distingue lo que está cargado de lo que falta y no convierte un hueco en una conclusión.</div>
+<p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="diagnostico.html">Diagnóstico</a> · <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a></p>
 """
-    return layout("Asamblea", "Seguimiento manual de decisiones, comisiones, gastos y asistencia de la Asamblea Regional.", body, "asamblea.html")
+    return layout("Vida política", "Monitor de composición, agenda, actas y actividad de la Asamblea Regional de Murcia.", body, "asamblea.html")
+
+
+def monitor_page() -> str:
+    groups = read_csv(ASAMBLEA["composicion"])
+    total = sum(int(r.get("escaños") or 0) for r in groups)
+    majority = total // 2 + 1
+    social = BUDGET.get("importes_meur", {})
+    social_total = sum(float(social.get(str(p), 0)) for p in (312, 313, 314))
+    a = OBS["indicators"]
+    x = EXTRA
+    body = f"""
+<section class="hero"><p class="eyebrow">Opción A · monitor local</p><h1>La región en cuatro capas.</h1><p class="lead">Vida política, condiciones de vida, dinero público y aportaciones. Cada dato lleva año, fuente y estado. No hay índice global ni atribución política.</p></section>
+<div class="notice"><strong>Panel local, no publicado.</strong> Los huecos se muestran como huecos. Las aportaciones están en preparación: no hay cifras hasta fijar la definición y la fuente.</div>
+
+<div class="kpis">
+<div class="kpi"><b>{total}</b><span>escaños</span></div>
+<div class="kpi"><b>{fmt1(a['arope']['murcia'])} %</b><span>AROPE 2025</span></div>
+<div class="kpi"><b>{fmt_int(x['renta_hogar']['murcia'])} €</b><span>renta/hogar 2025</span></div>
+<div class="kpi"><b>{fmt1k(BUDGET['total_meur'])} M€</b><span>presupuesto 2023</span></div>
+<div class="kpi"><b>{fmt1k(DEBT['deuda_meur_2026'])} M€</b><span>deuda 2026</span></div>
+</div>
+
+<h2 id="politica">1. Vida política</h2>
+<div class="grid">
+<div class="card"><h2>Asamblea Regional</h2><p>{total} escaños · mayoría {majority} · {len(groups)} grupos.</p><div class="hemi-wrap">{hemi_regional_svg(groups)}</div>{hemi_legend(groups)}<p class="small"><a href="asamblea.html">Abrir monitor de vida política →</a></p></div>
+<div class="card"><h2>Actividad registrada</h2><p><strong>144</strong> actas de Pleno · <strong>102</strong> acuerdos de Junta · <strong>89</strong> de Mesa · <strong>5</strong> de Diputación.</p><p class="small">Decisiones, costes y asistencia: pendientes de acta. La web de la Asamblea devuelve 400 al servidor.</p><p class="small"><a href="asamblea.html">Ver agenda y composición →</a></p></div>
+</div>
+
+<h2 id="ciudadania">2. Vida de los ciudadanos</h2>
+<div class="kpis">
+<div class="kpi"><b>{fmt1(a['arope']['murcia'])} %</b><span>AROPE · España {fmt1(a['arope']['national'])} %</span></div>
+<div class="kpi"><b>{fmt1(a['carencia']['murcia'])} %</b><span>carencia · España {fmt1(a['carencia']['national'])} %</span></div>
+<div class="kpi"><b>{fmt_int(x['renta_hogar']['murcia'])} €</b><span>renta/hogar · España {fmt_int(x['renta_hogar']['national'])} €</span></div>
+<div class="kpi"><b>{fmt1(x['educacion_abandono']['murcia'])} %</b><span>abandono · España {fmt1(x['educacion_abandono']['national'])} %</span></div>
+<div class="kpi"><b>{fmt2(a['esperanza_vida']['murcia'])}</b><span>esperanza de vida · España {fmt2(a['esperanza_vida']['national'])}</span></div>
+</div>
+<div class="grid">
+<div class="card"><h2>AROPE 2021–2025</h2>{line_svg('Riesgo de pobreza o exclusión · %', {'Murcia':SERIES['arope']['murcia'],'España':SERIES['arope']['national']}, {'Murcia':'#0b5cad','España':'#be123c'}, '% de población')}</div>
+<div class="card"><h2>Renta por persona 2021–2025</h2>{line_svg('Renta neta media por persona · €', {'Murcia':SERIES['renta']['murcia'],'España':SERIES['renta']['national']}, {'Murcia':'#0b5cad','España':'#be123c'}, 'euros corrientes')}</div>
+</div>
+<p class="small">La renta del KPI es <strong>por hogar</strong>; la serie es <strong>por persona</strong>. No se mezclan. <a href="proteccion-social.html">Ver tabla completa →</a></p>
+
+<h2 id="dinero">3. Dinero público</h2>
+<div class="kpis">
+<div class="kpi"><b>{fmt1k(BUDGET['total_meur'])} M€</b><span>presupuesto inicial 2023</span></div>
+<div class="kpi"><b>{fmt1(social_total)} M€</b><span>programas sociales 312–314</span></div>
+<div class="kpi"><b>{fmt1k(DEBT['deuda_meur_2026'])} M€</b><span>deuda CARM 2026</span></div>
+<div class="kpi"><b>{fmt_int(DEBT['deuda_por_habitante_2025'])} €</b><span>deuda/habitante 2025</span></div>
+<div class="kpi"><b>{fmt1(DEBT['deuda_pib_2025'])} %</b><span>deuda/PIB 2025</span></div>
+</div>
+<div class="grid"><div class="card"><h2>Presupuesto por programas</h2>{budget_svg()}<p class="small">Presupuesto inicial 2023, no ejecución. Total {fmt1k(BUDGET['total_meur'])} M€.</p></div>
+<div class="card"><h2>Cómo leerlo</h2><p>Presupuesto y deuda son capas distintas. Los programas sociales no equivalen a gasto social consolidado. La ejecución y los contratos siguen pendientes.</p><p class="small"><a href="cuentas.html">Abrir módulo de cuentas →</a></p></div></div>
+
+<h2 id="aportaciones">4. Aportaciones que llegan a la región</h2>
+<div class="notice"><strong>En preparación.</strong> No se publica una cifra hasta separar financiación autonómica del Estado, fondos europeos, inversión estatal directa y transferencias finalistas. “Aportación” no es lo mismo que “balance fiscal”.</div>
+<div class="grid">
+<div class="card"><h2>Qué mediremos</h2><p>Entregas a cuenta y liquidación; fondos UE comprometidos y ejecutados; inversión estatal directa; peso sobre ingresos y por habitante.</p></div>
+<div class="card"><h2>Fuente localizada</h2><p><a href="https://datosabiertos.carm.es/odata/Hacienda/PresupuestoIngresos2023.csv">Presupuesto de ingresos 2023 de la CARM</a>: permite separar capítulos 4 y 7, pero es presupuesto inicial, no dinero ejecutado.</p><p class="small">Falta normalizar conceptos, evitar dobles conteos y separar Estado, UE y transferencias finalistas.</p></div>
+<div class="card"><h2>Qué no haremos</h2><p>Un “balance fiscal” sin metodología, ni sumar comprometido con pagado, ni atribuir intención política.</p></div>
+</div>
+
+<h2>Límites del monitor</h2>
+<ul><li>No es un índice de bienestar ni un ranking de gobiernos.</li><li>Los años y definiciones no se mezclan.</li><li>Los datos bloqueados se marcan; no se rellenan con prensa.</li><li>La vida política se documenta con actas; no se infiere del hemiciclo.</li></ul>
+<p class="small">Fuentes y método: <a href="fuentes.html">Fuentes</a> · <a href="metodo.html">Método</a> · <a href="correcciones.html">Correcciones</a></p>
+"""
+    return layout("Monitor", "Monitor de vida política, condiciones de vida, dinero público y aportaciones de la Región de Murcia.", body, "monitor.html")
 
 def main() -> int:
     rows = load()
@@ -433,6 +583,7 @@ def main() -> int:
         (WEB / slug).write_text(module_page(key, rows), encoding="utf-8")
     (WEB / "diagnostico.html").write_text(diagnostico_page(), encoding="utf-8")
     (WEB / "investigacion.html").write_text(investigacion_page(), encoding="utf-8")
+    (WEB / "monitor.html").write_text(monitor_page(), encoding="utf-8")
     (WEB / "asamblea.html").write_text(asamblea_page(), encoding="utf-8")
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
