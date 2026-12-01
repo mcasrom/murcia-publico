@@ -1,0 +1,33 @@
+{
+  "2023": {
+    "rows": 21313,
+    "importe_eur": 61197622.59,
+    "proveedores": 3772,
+    "top_proveedor": "TECNOQUIM SL",
+    "top_importe": 414786.18,
+    "top_cuota_pct": 0.7,
+    "fuente": "https://datosabiertos.carm.es/odata/Hacienda/CONTRA_ContratosMenores_2023.csv",
+    "estado": "completo"
+  },
+  "2024": {
+    "rows": 21452,
+    "importe_eur": 53950797.14,
+    "proveedores": 3659,
+    "top_proveedor": "SALZILLO SERVICIOS INTEGRALES S.L.",
+    "top_importe": 598224.82,
+    "top_cuota_pct": 1.1,
+    "fuente": "https://datosabiertos.carm.es/odata/Hacienda/CONTRA_ContratosMenores_2024.csv",
+    "estado": "completo"
+  },
+  "2025": {
+    "rows": 20987,
+    "importe_eur": 49419215.73,
+    "proveedores": 3502,
+    "top_proveedor": "1000 CENTRAL MEDICA, S.L.",
+    "top_importe": 484338.11,
+    "top_cuota_pct": 1.0,
+    "fuente": "https://datosabiertos.carm.es/odata/Hacienda/CONTRA_ContratosMenores_2025.csv",
+    "estado": "parcial"
+  },
+  "nota": "Contratos menores, no el total de contratación. 2025 es parcial; no se compara como año cerrado."
+}

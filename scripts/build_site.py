@@ -21,6 +21,7 @@ BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
 MUNICIPIOS = json.loads((ROOT / "data" / "murcia-municipios.json").read_text(encoding="utf-8"))
 MUNI_GEO = json.loads((ROOT / "data" / "murcia-municipios.geojson").read_text(encoding="utf-8"))
+CONTRATOS = json.loads((ROOT / "data" / "contratos_menores.json").read_text(encoding="utf-8"))
 EXTRA = json.loads((ROOT / "data" / "indicadores_extra.json").read_text(encoding="utf-8"))
 
 MODULES = {
@@ -65,7 +66,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem
 .bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
 .mapa-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:18px;align-items:start;margin:18px 0}
 .mapa{position:relative;border:1px solid var(--line);background:#f8fbfb;padding:8px;overflow:hidden}.mapa svg{display:block;width:100%;height:auto}.mapa path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:filter .15s,opacity .15s}.mapa path:hover{filter:brightness(1.18);stroke:#172033;stroke-width:1.5}.mapa .tooltip{position:absolute;z-index:3;pointer-events:none;background:#0f172a;color:#fff;padding:6px 9px;font-size:.78rem;border-radius:3px;display:none;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;margin:8px 0;color:#475569;font-size:.8rem}.legend i{width:18px;height:10px;display:inline-block;border:1px solid #fff}.municipios-table{max-height:580px;overflow:auto}.municipios-table table{min-width:420px}.municipios-table th{position:sticky;top:0;z-index:1}.municipios-table tr:hover td{background:#f0fdfa}
-.growth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.growth-card{border:1px solid var(--line);background:#fff;padding:14px}.growth-card h3{font-size:1rem;margin:0 0 10px}.growth svg{display:block;width:100%;height:auto}.growth .note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.badge{display:inline-block;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#166534;font-size:.75rem;font-weight:700}.down{color:#9f1239}.up{color:#166534}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.gauge{border:1px solid var(--line);padding:10px 10px 6px;background:#fff}.gauge svg{display:block;width:100%;height:auto}.gauge .g-label{font-size:.85rem;font-weight:700;color:#172033}.gauge .g-ref{font-size:.75rem;color:var(--muted);margin-top:2px}.growth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.growth-card{border:1px solid var(--line);background:#fff;padding:14px}.growth-card h3{font-size:1rem;margin:0 0 10px}.growth svg{display:block;width:100%;height:auto}.growth .note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.badge{display:inline-block;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#166534;font-size:.75rem;font-weight:700}.down{color:#9f1239}.up{color:#166534}
 @media(max-width:760px){.growth-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.mapa-wrap{grid-template-columns:1fr}.municipios-table{max-height:none}}
 """
@@ -121,6 +122,29 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <footer><div class="wrap">MVP local · no publicado · observación descriptiva, sin atribución política.</div></footer>
 </body>
 </html>"""
+
+
+def gauge_svg(label: str, value: float, minv: float, maxv: float, ref: float | None, unit: str, color: str = "#0b5cad") -> str:
+    W, H, cx, cy, r = 240, 150, 120, 112, 86
+    pct = max(0.0, min(1.0, (value - minv) / (maxv - minv))) if maxv != minv else 0
+    def pt(frac: float, rad: float = r):
+        ang = math.pi * (1 - frac)
+        return cx + rad * math.cos(ang), cy - rad * math.sin(ang)
+    x0, y0 = pt(0); x1, y1 = pt(1)
+    path = f"M{x0:.1f},{y0:.1f} A{r},{r} 0 0 1 {x1:.1f},{y1:.1f}"
+    parts = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}: {value:g} {esc(unit)}">',
+             f'<path d="{path}" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>',
+             f'<path d="{path}" fill="none" stroke="{color}" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="{pct*100:.1f} 100"/>',
+             f'<text x="{cx}" y="{cy-8}" text-anchor="middle" font-family="system-ui" font-size="26" font-weight="800" fill="#172033">{esc(fmt1(value))}{(" " + esc(unit)) if unit else ""}</text>',
+             f'<text x="{cx}" y="{cy+12}" text-anchor="middle" font-family="system-ui" font-size="10" fill="#64748b">{esc(label)}</text>',
+             f'<text x="14" y="{cy+16}" font-family="system-ui" font-size="9" fill="#94a3b8">{esc(fmt1(minv))}</text>',
+             f'<text x="{W-14}" y="{cy+16}" text-anchor="end" font-family="system-ui" font-size="9" fill="#94a3b8">{esc(fmt1(maxv))}</text>']
+    if ref is not None:
+        rf = max(0.0, min(1.0, (ref - minv) / (maxv - minv))) if maxv != minv else 0
+        rx, ry = pt(rf, r + 10); rx2, ry2 = pt(rf, r - 10)
+        parts.append(f'<line x1="{rx:.1f}" y1="{ry:.1f}" x2="{rx2:.1f}" y2="{ry2:.1f}" stroke="#172033" stroke-width="2"/>')
+    parts.append('</svg>')
+    return ''.join(parts)
 
 
 def line_svg(title: str, series: dict[str, dict[int, float]], colors: dict[str, str], unit: str) -> str:
@@ -213,10 +237,13 @@ OBS_MAP = {
     "edu-abandono-temprano": "educacion_abandono",
     "edu-gasto-alumno": "gasto_alumno",
     "edu-idoneidad-15": "idoneidad_15",
+    "edu-pisa": "pisa_matematicas",
     "edu-escolarizacion-0-3": "escolarizacion_0_2",
     "pobreza-carencia": "carencia",
     "pobreza-renta-hogar": "renta_hogar",
     "pobreza-baja-intensidad": "baja_intensidad",
+    "dependencia-beneficiarios": "dependencia_beneficiarios",
+    "dependencia-espera": "dependencia_espera",
     "pobreza-s80-s20": "s80_s20",
     "salud-camas-1000": "camas",
     "salud-medicos-1000": "medicos_hospitalarios",
@@ -226,35 +253,44 @@ def module_page(key: str, rows: list[dict]) -> str:
     slug, label, desc = MODULES[key]
     items = [row for row in rows if row["ambito"] == key]
     table_rows = []
+    pending = []
     for row in items:
         status = row["estado"].strip().lower()
         label_status = STATUS.get(status, row["estado"])
         obs = OBS.get("indicators", {}).get(OBS_MAP.get(row["id"])) or EXTRA.get(OBS_MAP.get(row["id"]))
-        if obs:
-            if obs.get("unit") == "años":
-                murcia = fmt2(obs["murcia"]) + " años"
-                nacional = fmt2(obs["national"]) + " años"
-                gap = obs.get("gap_years", 0)
-                diferencia = ("+" if gap >= 0 else "−") + fmt2(abs(gap)) + " años"
-            elif obs.get("unit") == "euros":
-                murcia = fmt_int(obs["murcia"]) + " €"
-                nacional = fmt_int(obs["national"]) + " €"
-                gap = obs.get("gap_eur", 0)
-                diferencia = ("+" if gap >= 0 else "−") + fmt_int(abs(gap)) + " €"
-            elif obs.get("unit") == "ratio":
-                murcia = fmt2(obs["murcia"])
-                nacional = "—" if obs.get("national") is None else fmt2(obs["national"])
-                diferencia = "—"
-            else:
-                murcia = fmt1(obs["murcia"]) + (" %" if obs.get("unit") == "%" else "")
-                nacional = fmt1(obs["national"]) + (" %" if obs.get("unit") == "%" else "")
-                gap = obs.get("gap_pp", obs.get("gap", 0))
-                diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + (" pp" if obs.get("unit") == "%" else "")
-            year = obs.get("year", 2025)
-            estado_dato = f"{year} · validado" + (" · último disponible" if obs.get("note") else "")
+        if not obs:
+            pending.append(row["indicador"])
+            continue
+        if obs.get("unit") == "años":
+            murcia = fmt2(obs["murcia"]) + " años"
+            nacional = fmt2(obs["national"]) + " años"
+            gap = obs.get("gap_years", 0)
+            diferencia = ("+" if gap >= 0 else "−") + fmt2(abs(gap)) + " años"
+        elif obs.get("unit") == "euros":
+            murcia = fmt_int(obs["murcia"]) + " €"
+            nacional = fmt_int(obs["national"]) + " €"
+            gap = obs.get("gap_eur", 0)
+            diferencia = ("+" if gap >= 0 else "−") + fmt_int(abs(gap)) + " €"
+        elif obs.get("unit") == "ratio":
+            murcia = fmt2(obs["murcia"])
+            nacional = "—" if obs.get("national") is None else fmt2(obs["national"])
+            diferencia = "—"
+        elif obs.get("unit") == "puntos":
+            murcia = fmt1(obs["murcia"]) + " pts"
+            nacional = fmt1(obs["national"]) + " pts" + (" (" + obs["national_label"] + ")" if obs.get("national_label") else "")
+            gap = obs.get("gap_pp", 0)
+            diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + " pts"
+        elif obs.get("unit") == "personas":
+            murcia = fmt_int(obs["murcia"])
+            nacional = "—" if obs.get("national") is None else fmt_int(obs["national"])
+            diferencia = "—"
         else:
-            murcia = nacional = diferencia = "sin dato"
-            estado_dato = "pendiente"
+            murcia = fmt1(obs["murcia"]) + (" %" if obs.get("unit") == "%" else "")
+            nacional = fmt1(obs["national"]) + (" %" if obs.get("unit") == "%" else "")
+            gap = obs.get("gap_pp", obs.get("gap", 0))
+            diferencia = ("+" if gap >= 0 else "−") + fmt1(abs(gap)) + (" pp" if obs.get("unit") == "%" else "")
+        year = obs.get("year", 2025)
+        estado_dato = f"{year} · validado" + (" · último disponible" if obs.get("note") else "")
         table_rows.append(
             f'<tr><td><strong>{esc(row["indicador"])}</strong><details><summary>Definición y límites</summary>'
             f'<p>{esc(row["definicion"])}</p><p class="small">{esc(row["nota"])}</p></details></td>'
@@ -277,11 +313,16 @@ def module_page(key: str, rows: list[dict]) -> str:
 <div class="kpi"><b>{fmt_int(DEBT['deuda_por_habitante_2025'])} €</b><span>deuda/hab. 2025</span></div>
 <div class="kpi"><b>{fmt1(DEBT['deuda_pib_2025'])} %</b><span>deuda/PIB 2025</span></div>
 </div><p class="small">Presupuesto inicial 2023, no ejecución. Deuda anual de la CARM, no consolidada. Los importes sociales no equivalen a gasto social consolidado.</p>"""
+        c24 = CONTRATOS["2024"]; c25 = CONTRATOS["2025"]
+        cuentas_block += f"""<div class="grid"><div class="card"><h2>Contratos menores · 2024</h2><p><strong>{fmt_int(c24['rows'])}</strong> contratos · <strong>{fmt1k(c24['importe_eur']/1e6)} M€</strong> · <strong>{fmt_int(c24['proveedores'])}</strong> proveedores.</p><p class="small">Mayor proveedor: {esc(c24['top_proveedor'])} · <strong>{fmt1(c24['top_cuota_pct'])} %</strong> del importe. No es el total de contratación.</p></div>
+<div class="card"><h2>Contratos menores · 2025</h2><p><strong>{fmt_int(c25['rows'])}</strong> contratos · <strong>{fmt1k(c25['importe_eur']/1e6)} M€</strong> · <strong>{fmt_int(c25['proveedores'])}</strong> proveedores.</p><p class="small">Dato parcial de 2025; no se compara como año cerrado. <a href="{esc(c25['fuente'])}">CSV CARM</a></p></div></div>"""
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
-<div class="notice"><strong>Datos cuando hay fuente validada.</strong> Los indicadores sin dato exacto se muestran como “sin dato”: no se rellenan con prensa ni estimaciones.</div>
+<div class="notice"><strong>Datos cuando hay fuente validada.</strong> No se muestran filas vacías: los indicadores pendientes quedan abajo, con su nombre, para no confundir un hueco con una cifra.</div>
 {cuentas_block}
-<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia (último)</th><th>España (último)</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{''.join(table_rows)}</tbody></table></div>
+<p class="small"><strong>{len(table_rows)} de {len(items)} indicadores con dato validado.</strong></p>
+{f'<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia (último)</th><th>España (último)</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>' if table_rows else '<div class="notice"><strong>Sin datos validados todavía.</strong> No se publica una tabla vacía ni se rellena con estimaciones.</div>'}
+{f'<details><summary>Indicadores pendientes ({len(pending)})</summary><p class="small">{esc(" · ".join(pending))}</p></details>' if pending else ''}
 <p class="small"><a href="index.html">Volver al inicio</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout(label, desc, body, slug)
@@ -539,6 +580,18 @@ def monitor_page() -> str:
 <div class="kpi"><b>{fmt1k(BUDGET['total_meur'])} M€</b><span>presupuesto 2023</span></div>
 <div class="kpi"><b>{fmt1k(DEBT['deuda_meur_2026'])} M€</b><span>deuda 2026</span></div>
 </div>
+
+<h2>Diales de situación</h2>
+<div class="gauges">
+<div class="gauge"><div class="g-label">AROPE</div>{gauge_svg('Riesgo de pobreza o exclusión', a['arope']['murcia'], 0, 50, a['arope']['national'], '%', '#0b5cad')}<div class="g-ref">Referencia España: {fmt1(a['arope']['national'])} %</div></div>
+<div class="gauge"><div class="g-label">Carencia material</div>{gauge_svg('Carencia material y social', a['carencia']['murcia'], 0, 50, a['carencia']['national'], '%', '#0b5cad')}<div class="g-ref">Referencia España: {fmt1(a['carencia']['national'])} %</div></div>
+<div class="gauge"><div class="g-label">Abandono educativo</div>{gauge_svg('Abandono temprano', x['educacion_abandono']['murcia'], 0, 50, x['educacion_abandono']['national'], '%', '#b45309')}<div class="g-ref">Referencia España: {fmt1(x['educacion_abandono']['national'])} %</div></div>
+<div class="gauge"><div class="g-label">Idoneidad a los 15</div>{gauge_svg('Idoneidad a los 15 años', x['idoneidad_15']['murcia'], 0, 100, x['idoneidad_15']['national'], '%', '#166534')}<div class="g-ref">Referencia España: {fmt1(x['idoneidad_15']['national'])} %</div></div>
+<div class="gauge"><div class="g-label">PISA · Matemáticas</div>{gauge_svg('PISA matemáticas', x['pisa_matematicas']['murcia'], 300, 600, x['pisa_matematicas']['national'], 'pts', '#7c3aed')}<div class="g-ref">Referencia UE: {fmt1(x['pisa_matematicas']['national'])} pts</div></div>
+<div class="gauge"><div class="g-label">Esperanza de vida</div>{gauge_svg('Esperanza de vida al nacer', a['esperanza_vida']['murcia'], 75, 90, a['esperanza_vida']['national'], 'años', '#0f766e')}<div class="g-ref">Referencia España: {fmt2(a['esperanza_vida']['national'])} años</div></div>
+<div class="gauge"><div class="g-label">Deuda / PIB</div>{gauge_svg('Deuda CARM sobre PIB', DEBT['deuda_pib_2025'], 0, 60, None, '%', '#be123c')}<div class="g-ref">Sin objetivo: escala fija 0–60.</div></div>
+</div>
+<p class="small">Los diales usan escalas fijas y una marca de referencia. No son objetivos políticos ni notas: solo ayudan a leer la distancia. La deuda/PIB no tiene un umbral de “bueno” o “malo” implícito.</p>
 
 <h2 id="politica">1. Vida política</h2>
 <div class="grid">

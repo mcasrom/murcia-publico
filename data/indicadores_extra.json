@@ -77,5 +77,36 @@
     "url": "https://www.educacionfpydeportes.gob.es/dam/jcr:b6431132-14a2-4010-a70e-b14f696b8181/d1.xlsx",
     "unit": "%",
     "note": "MEFP D1.4; tasa neta de escolaridad 0-2 años; primer ciclo de Educación Infantil; 2023-24. No es 0-3."
+  },
+  "dependencia_beneficiarios": {
+    "label": "Personas con derecho a prestación de dependencia",
+    "murcia": 53234,
+    "national": null,
+    "gap_pp": null,
+    "year": "2026-10",
+    "url": "https://imserso.es/documents/20123/11151734/estsisaad_20261031.xlsx/518fe91c-90f1-4e66-d4ea-f80a6ff9af58",
+    "unit": "personas",
+    "note": "IMSERSO/SISAAD a 31-10-2026. Personas con resolución de PIA; prestación efectiva: 52.829 (99,2 %)."
+  },
+  "dependencia_espera": {
+    "label": "Personas pendientes de resolución o PIA",
+    "murcia": 9274,
+    "national": null,
+    "gap_pp": null,
+    "year": "2026-10",
+    "url": "https://imserso.es/documents/20123/11151734/estsisaad_20261031.xlsx/518fe91c-90f1-4e66-d4ea-f80a6ff9af58",
+    "unit": "personas",
+    "note": "IMSERSO/SISAAD a 31-10-2026. Pendientes de grado o PIA desde hace 6 meses o más, sin motivo de exclusión."
+  },
+  "pisa_matematicas": {
+    "label": "PISA 2022 · Matemáticas",
+    "murcia": 463.21,
+    "national": 473.74,
+    "gap_pp": -10.53,
+    "year": 2022,
+    "url": "https://www.educacionfpydeportes.gob.es/inee/evaluaciones-internacionales/pisa/pisa-2022/pisa-2022-informes-es.html",
+    "unit": "puntos",
+    "note": "MEFP PISA 2022, tabla 2.1; comparación con Total UE. Lectura Murcia 468,2 (UE 474,7); ciencias 481,6 (UE 484,3).",
+    "national_label": "UE"
   }
 }
