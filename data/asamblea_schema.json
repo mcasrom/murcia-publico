@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "entity": "iniciativa_parlamentaria",
+  "source": "Asamblea Regional de Murcia",
+  "source_status": "manual; la web devuelve 400 al servidor",
+  "required": [
+    "id", "tipo", "organo", "fecha", "titulo", "proponente", "estado",
+    "resultado", "materia", "administracion", "fuente_url", "capturado_at"
+  ],
+  "optional": ["coste_eur", "coste_estado", "coste_fuente", "programa", "ejecucion", "notas"],
+  "states": [
+    "presentada", "admitida", "debatida", "aprobada", "rechazada",
+    "ejecucion_pendiente", "ejecucion_parcial", "finalizada", "sin_respuesta"
+  ],
+  "rules": [
+    "Sin fuente_url y capturado_at no hay ficha.",
+    "Una iniciativa aprobada no implica ejecución.",
+    "No se infiere la ejecución desde una noticia.",
+    "Cada fila declara materia y administración competente."
+  ]
+}

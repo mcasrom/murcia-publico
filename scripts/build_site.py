@@ -577,7 +577,7 @@ def asamblea_page() -> str:
 {f'<p class="muted">Sin inventario.</p>' if not activity else table(activity, [("tipo","Tipo"),("elemento","Elemento"),("unidades","Unidades"),("nota","Detalle"),("fuente_url","Fuente")])}
 <details><summary>Ver nómina de diputados ({len(dip)})</summary>{f'<p class="muted">Sin nómina cargada.</p>' if not dip else table(dip, [("nombre","Nombre"),("grupo","Grupo"),("fuente_url","Fuente")])}</details>
 <h2>Decisiones e iniciativas</h2>
-{f'<div class="notice"><strong>Sin filas cargadas.</strong> No hay decisiones, resultados ni costes verificados en esta página. Se incorporarán solo desde actas o documentos oficiales.</div>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("estado","Estado"),("resultado","Resultado")])}
+{f'<div class="notice"><strong>Sin filas cargadas.</strong> No hay decisiones, resultados ni costes verificados en esta página. Se incorporarán solo desde actas o documentos oficiales. El contrato está en <code>data/asamblea_schema.json</code>.</div>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("materia","Materia"),("administracion","Administración"),("estado","Estado"),("resultado","Resultado"),("ejecucion","Ejecución")])}
 <h2>Comisiones</h2>
 {f'<p class="muted">Sin comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes")])}
 <h2>Asistencia</h2>

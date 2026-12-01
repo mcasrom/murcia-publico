@@ -1,1 +1,1 @@
-id,tipo,organo,fecha,titulo,proponente,estado,resultado,coste_eur,coste_estado,coste_fuente,programa,fuente_url,capturado_at,notas
+id,tipo,organo,fecha,titulo,proponente,estado,resultado,materia,administracion,coste_eur,coste_estado,coste_fuente,programa,ejecucion,fuente_url,capturado_at,notas
