@@ -2,10 +2,12 @@
 """Generador estático del MVP B del Observatorio Público de la Región de Murcia."""
 from __future__ import annotations
 
+import bisect
 import csv
 import datetime as dt
 import html
 import json
+import math
 import re
 from pathlib import Path
 
@@ -17,6 +19,8 @@ ASAMBLEA = {name: ROOT / "data" / ("asamblea_" + name + ".csv") for name in ("in
 OBS = json.loads((ROOT / "data" / "observatorio_2025.json").read_text(encoding="utf-8"))
 BUDGET = json.loads((ROOT / "data" / "presupuesto_2023.json").read_text(encoding="utf-8"))
 DEBT = json.loads((ROOT / "data" / "deuda_carm.json").read_text(encoding="utf-8"))
+MUNICIPIOS = json.loads((ROOT / "data" / "murcia-municipios.json").read_text(encoding="utf-8"))
+MUNI_GEO = json.loads((ROOT / "data" / "murcia-municipios.geojson").read_text(encoding="utf-8"))
 EXTRA = json.loads((ROOT / "data" / "indicadores_extra.json").read_text(encoding="utf-8"))
 
 MODULES = {
@@ -59,6 +63,9 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem
 .chip{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:99px;font-size:.75rem;background:var(--paper);color:#334155}.chip.next{background:#ecfdf5;border-color:#a7f3d0;color:#166534}.chip.done{background:#f1f5f9;color:#475569}
 .agenda{display:grid;gap:10px;margin:16px 0}.agenda-item{display:flex;gap:14px;align-items:flex-start;border-left:3px solid var(--line);padding:10px 14px;background:#fff}.agenda-item.next{border-left-color:#166534}.agenda-item.done{border-left-color:#94a3b8}.agenda-item b{display:block}.agenda-item time{min-width:108px;color:var(--muted);font-size:.82rem}
 .bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
+.mapa-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:18px;align-items:start;margin:18px 0}
+.mapa{position:relative;border:1px solid var(--line);background:#f8fbfb;padding:8px;overflow:hidden}.mapa svg{display:block;width:100%;height:auto}.mapa path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:filter .15s,opacity .15s}.mapa path:hover{filter:brightness(1.18);stroke:#172033;stroke-width:1.5}.mapa .tooltip{position:absolute;z-index:3;pointer-events:none;background:#0f172a;color:#fff;padding:6px 9px;font-size:.78rem;border-radius:3px;display:none;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;margin:8px 0;color:#475569;font-size:.8rem}.legend i{width:18px;height:10px;display:inline-block;border:1px solid #fff}.municipios-table{max-height:580px;overflow:auto}.municipios-table table{min-width:420px}.municipios-table th{position:sticky;top:0;z-index:1}.municipios-table tr:hover td{background:#f0fdfa}
+@media(max-width:760px){.mapa-wrap{grid-template-columns:1fr}.municipios-table{max-height:none}}
 """
 
 
@@ -88,7 +95,7 @@ def load() -> list[dict]:
 
 
 def layout(title: str, description: str, body: str, current: str = "") -> str:
-    links = [("index.html", "Inicio", "index.html"), ("monitor.html", "Monitor", "monitor.html")]
+    links = [("index.html", "Inicio", "index.html"), ("monitor.html", "Monitor", "monitor.html"), ("municipios.html", "Territorio", "municipios.html")]
     links += [(slug, label, slug) for slug, label, _ in MODULES.values()]
     links += [("diagnostico.html", "Diagnóstico", "diagnostico.html"), ("investigacion.html", "Investigación", "investigacion.html"), ("asamblea.html", "Vida política", "asamblea.html"), ("metodo.html", "Método", "metodo.html"), ("fuentes.html", "Fuentes", "fuentes.html"), ("correcciones.html", "Correcciones", "correcciones.html")]
     nav = "".join(
@@ -184,6 +191,7 @@ def home(rows: list[dict]) -> str:
 <div class="grid">{cards}</div>
 <div class="section-title"><h2>Monitor de la región</h2></div>
 <div class="card"><h2><a href="monitor.html">Cuatro capas, una lectura</a></h2><p>Vida política, condiciones de vida, dinero público y aportaciones. KPIs con fuente, año y estado; sin índice único.</p><p class="small">Aportaciones: en preparación.</p></div>
+<div class="card"><h2><a href="municipios.html">Territorio municipal</a></h2><p>Mapa de los 45 municipios de la Región con población y variación 2016–2025. Contexto, no un índice de bienestar.</p><p class="small">Población: INE; límites: SpainLayers.</p></div>
 <div class="section-title"><h2>Vida política</h2></div>
 <div class="card"><h2><a href="asamblea.html">Asamblea Regional</a></h2><p>Composición, agenda, actas y actividad registrada del Parlamento autonómico. Monitor de observación, no una estimación de voto ni una proyección.</p><p class="small">45 escaños · 5 grupos · 144 actas de Pleno · 102 acuerdos de Junta de Portavoces</p></div>
 <div class="section-title"><h2>Qué buscará</h2></div>
@@ -201,6 +209,9 @@ OBS_MAP = {
     "salud-esperanza-vida": "esperanza_vida",
     "pobreza-arope": "arope",
     "edu-abandono-temprano": "educacion_abandono",
+    "edu-gasto-alumno": "gasto_alumno",
+    "edu-idoneidad-15": "idoneidad_15",
+    "edu-escolarizacion-0-3": "escolarizacion_0_2",
     "pobreza-carencia": "carencia",
     "pobreza-renta-hogar": "renta_hogar",
     "pobreza-baja-intensidad": "baja_intensidad",
@@ -546,6 +557,7 @@ def monitor_page() -> str:
 <div class="card"><h2>Renta por persona 2021–2025</h2>{line_svg('Renta neta media por persona · €', {'Murcia':SERIES['renta']['murcia'],'España':SERIES['renta']['national']}, {'Murcia':'#0b5cad','España':'#be123c'}, 'euros corrientes')}</div>
 </div>
 <p class="small">La renta del KPI es <strong>por hogar</strong>; la serie es <strong>por persona</strong>. No se mezclan. <a href="proteccion-social.html">Ver tabla completa →</a></p>
+<p class="small"><a href="municipios.html"><strong>Ver el mapa municipal de población →</strong></a></p>
 
 <h2 id="dinero">3. Dinero público</h2>
 <div class="kpis">
@@ -572,6 +584,95 @@ def monitor_page() -> str:
 """
     return layout("Monitor", "Monitor de vida política, condiciones de vida, dinero público y aportaciones de la Región de Murcia.", body, "monitor.html")
 
+def _rdp(points: list[tuple[float, float]], eps: float) -> list[tuple[float, float]]:
+    if len(points) < 3:
+        return points
+    x1, y1 = points[0]; x2, y2 = points[-1]
+    dx, dy = x2 - x1, y2 - y1
+    den = math.hypot(dx, dy)
+    best = 0.0; idx = 0
+    for i in range(1, len(points) - 1):
+        x0, y0 = points[i]
+        d = abs(dy * x0 - dx * y0 + x2 * y1 - y2 * x1) / den if den else math.hypot(x0 - x1, y0 - y1)
+        if d > best:
+            best, idx = d, i
+    if best > eps:
+        return _rdp(points[:idx + 1], eps)[:-1] + _rdp(points[idx:], eps)
+    return [points[0], points[-1]]
+
+
+def _geo_parts(geom: dict) -> list[list[list[tuple[float, float]]]]:
+    if geom.get("type") == "Polygon":
+        return [geom.get("coordinates", [])]
+    if geom.get("type") == "MultiPolygon":
+        return geom.get("coordinates", [])
+    return []
+
+
+def _municipios_svg() -> tuple[str, list[tuple[int, int, int, int, int]]]:
+    geoms = [p for f in MUNI_GEO.get("features", []) for p in _geo_parts(f.get("geometry") or {})]
+    coords = [pt for poly in geoms for ring in poly[:1] for pt in ring]
+    parts = []
+    lons = [p[0] for p in coords]; lats = [p[1] for p in coords]
+    minx, maxx, miny, maxy = min(lons), max(lons), min(lats), max(lats)
+    W, H, pad = 800, 520, 24
+    sx = (W - 2 * pad) / (maxx - minx or 1); sy = (H - 2 * pad) / (maxy - miny or 1)
+    s = min(sx, sy)
+    ox = (W - (maxx - minx) * s) / 2; oy = (H - (maxy - miny) * s) / 2
+    def xy(lon, lat):
+        return (ox + (lon - minx) * s, oy + (maxy - lat) * s)
+    values = sorted(row["pob_2025"] for row in MUNICIPIOS if row.get("pob_2025") is not None)
+    cuts = [values[int(len(values) * q)] for q in (0.2, 0.4, 0.6, 0.8)] if values else [0, 0, 0, 0]
+    colors = ["#dff5f2", "#a9ded7", "#69c1b9", "#2d9b94", "#0b5cad"]
+    info = {}
+    for f in MUNI_GEO.get("features", []):
+        props = f.get("properties") or {}; code = str(props.get("id") or ""); name = props.get("name") or ""
+        row = next((r for r in MUNICIPIOS if r.get("code") == code), None)
+        pob = row.get("pob_2025") if row else None
+        bucket = bisect.bisect_right(cuts, pob) if pob is not None else -1
+        color = colors[max(0, min(4, bucket))] if bucket >= 0 else "#e2e8f0"
+        info[code] = (name, pob, color)
+        paths = []
+        for poly in _geo_parts(f.get("geometry") or {}):
+            for ring in poly[:1]:
+                pts = _rdp([xy(*pt[:2]) for pt in ring], 1.4)
+                if len(pts) < 3: continue
+                paths.append("M" + "L".join(f"{a:.1f},{b:.1f}" for a, b in pts) + "Z")
+        if paths:
+            title = f"{name} · {pob:,} hab. (2025)".replace(",", ".")
+            parts.append(f'<path data-code="{esc(code)}" d="{" ".join(paths)}" fill="{color}"><title>{esc(title)}</title></path>')
+    legend = ''.join(f'<span><i style="background:{c}"></i>{lab}</span>' for c, lab in zip(colors, ["< %s" % f"{cuts[0]:,}".replace(",", "."), f"{cuts[0]:,}–{cuts[1]:,}".replace(",", "."), f"{cuts[1]:,}–{cuts[2]:,}".replace(",", "."), f"{cuts[2]:,}–{cuts[3]:,}".replace(",", "."), "≥ %s" % f"{cuts[3]:,}".replace(",", ".")]))
+    svg = f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Mapa municipal de la Región de Murcia por población"><rect width="100%" height="100%" fill="#f8fbfb"/>{"".join(parts)}</svg>'
+    return svg, legend
+
+
+def municipios_page() -> str:
+    svg, legend = _municipios_svg()
+    rows = sorted([r for r in MUNICIPIOS if r.get("pob_2025") is not None], key=lambda r: -r["pob_2025"])
+    body_rows = []
+    for i, r in enumerate(rows, 1):
+        var = r.get("var")
+        var_txt = ("—" if var is None else ("+" if var >= 0 else "−") + f"{abs(var):.1f} %".replace(".", ","))
+        body_rows.append(f'<tr data-code="{esc(r["code"])}"><td>{i}</td><td>{esc(r["name"])}</td><td>{fmt_int(r["pob_2025"])}</td><td>{esc(var_txt)}</td></tr>')
+    body = f"""
+<section class="hero"><p class="eyebrow">Territorio · 45 municipios</p><h1>La región, municipio a municipio.</h1><p class="lead">Mapa de población municipal y variación 2016–2025. Es contexto territorial, no un índice de bienestar ni una atribución política.</p></section>
+<div class="notice"><strong>Un solo indicador.</strong> Este mapa no pinta pobreza, esperanza de vida ni abandono por municipio porque no tenemos esos datos con la misma definición. Se incorporarán solo si existe fuente municipal validada.</div>
+<div class="mapa-wrap"><div class="mapa" id="mapa">{svg}<div class="tooltip" id="tooltip"></div></div>
+<div class="card"><h2>Población 2025</h2><p>Total regional: <strong>{fmt_int(sum(r['pob_2025'] for r in rows))}</strong> habitantes en {len(rows)} municipios.</p><p class="small">El color representa población, no renta ni servicios. Los municipios pequeños no son “peores” por tener menos población.</p>{legend}<p class="small">Fuente: INE, Padrón municipal; explotación de datos de elecciones29n-osint. Límites: SpainLayers. Periodo: 2025.</p></div></div>
+<div class="municipios-table"><table id="tabla-municipios"><thead><tr><th>#</th><th>Municipio</th><th>Población 2025</th><th>Var. 2016–2025</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>
+<p class="small"><a href="monitor.html">Volver al monitor</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
+<script>
+const tip=document.getElementById('tooltip'); const map=document.getElementById('mapa');
+document.querySelectorAll('#mapa path[data-code]').forEach(p=>{{
+  p.addEventListener('mousemove',e=>{{ const row=[...document.querySelectorAll('#tabla-municipios tr')]; tip.textContent=p.querySelector('title')?.textContent||''; tip.style.display='block'; const r=map.getBoundingClientRect(); tip.style.left=Math.min(e.clientX-r.left+12,r.width-180)+'px'; tip.style.top=(e.clientY-r.top+12)+'px'; }});
+  p.addEventListener('mouseleave',()=>{{ tip.style.display='none'; }});
+  p.addEventListener('click',()=>{{ const row=document.querySelector('#tabla-municipios tr[data-code="'+p.dataset.code+'"]'); if(row) row.scrollIntoView({{behavior:'smooth',block:'center'}}); }});
+}});
+</script>
+"""
+    return layout("Territorio", "Mapa de población municipal de la Región de Murcia.", body, "municipios.html")
+
+
 def main() -> int:
     rows = load()
     WEB.mkdir(parents=True, exist_ok=True)
@@ -584,6 +685,7 @@ def main() -> int:
     (WEB / "diagnostico.html").write_text(diagnostico_page(), encoding="utf-8")
     (WEB / "investigacion.html").write_text(investigacion_page(), encoding="utf-8")
     (WEB / "monitor.html").write_text(monitor_page(), encoding="utf-8")
+    (WEB / "municipios.html").write_text(municipios_page(), encoding="utf-8")
     (WEB / "asamblea.html").write_text(asamblea_page(), encoding="utf-8")
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
