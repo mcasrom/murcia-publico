@@ -360,8 +360,19 @@ def method_page() -> str:
 
 
 def sources_page() -> str:
-    body = """
+    model = json.loads(MODEL.read_text(encoding="utf-8"))["indicators"]
+    source_rows = "".join(
+        f'<tr><td><code>{esc(r["id"])}</code></td><td>{esc(r["indicador"])}</td>'
+        f'<td>{esc(r["ambito"])}</td><td>{esc(r["fuente"])}</td><td>{esc(r["unidad"])}</td>'
+        f'<td><span class="status {esc(r["estado"])}">{esc(STATUS.get(r["estado"], r["estado"]))}</span></td>'
+        f'<td>{f'<a href="{esc(r["source_url"])}" target="_blank" rel="noopener">fuente ↗</a>' if r.get("source_url") else "—"}</td></tr>'
+        for r in model
+    )
+    valid = sum(1 for r in model if r.get("estado") == "validado")
+    body = f"""
 <section class="hero"><p class="eyebrow">Fuentes · S0</p><h1>Qué responde y qué bloquea.</h1><p class="lead">Pruebas realizadas desde el servidor el 30-nov-2026. No se usa un bypass de antibot.</p></section>
+<div class="notice"><strong>Registro canónico:</strong> {valid} indicadores validados de {len(model)}. Cada fila enlaza la fuente cuando existe; un hueco se muestra como hueco.</div>
+<h2>Estado de acceso</h2>
 <div class="table-wrap"><table><thead><tr><th>Fuente</th><th>Estado</th><th>Uso previsto</th></tr></thead><tbody>
 <tr><td>datosabiertos.regiondemurcia.es</td><td>200 · CKAN</td><td>Presupuesto, salud y contratos</td></tr>
 <tr><td>datosabiertos.carm.es · contratos menores 2023</td><td>200 · CSV 7,6 MB</td><td>Fiscalización histórica</td></tr>
@@ -372,6 +383,9 @@ def sources_page() -> str:
 <tr><td>www.asambleamurcia.es</td><td>400</td><td>Manual o fase 2</td></tr>
 </tbody></table></div>
 <p class="small">Un 403 o un captcha no se convierte en “fuente muerta”: se documenta y se busca una vía oficial alternativa.</p>
+<h2>Registro de indicadores</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Indicador</th><th>Módulo</th><th>Fuente</th><th>Unidad</th><th>Estado</th><th>Enlace</th></tr></thead><tbody>{source_rows}</tbody></table></div>
+<p class="small">Modelo: <code>data/indicadores_model.json</code>. El estado del indicador no es el estado de la fuente: una fuente puede responder 200 y el indicador seguir pendiente de definición o comparabilidad.</p>
 """
     return layout("Fuentes", "Fuentes y estado de acceso del observatorio.", body, "fuentes.html")
 

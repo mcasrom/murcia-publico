@@ -18,7 +18,7 @@
       "value_key": "esperanza_vida",
       "value_file": "observatorio_2025.json",
       "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/67234?nult=1",
-      "value_year": null,
+      "value_year": 2025,
       "value_unit": "años",
       "validation": "validado"
     },
@@ -238,7 +238,7 @@
       "value_key": "arope",
       "value_file": "observatorio_2025.json",
       "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/29288?nult=1",
-      "value_year": null,
+      "value_year": 2025,
       "value_unit": "%",
       "validation": "validado"
     },
@@ -258,7 +258,7 @@
       "value_key": "carencia",
       "value_file": "observatorio_2025.json",
       "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/68033?nult=1",
-      "value_year": null,
+      "value_year": 2025,
       "value_unit": "%",
       "validation": "validado"
     },
@@ -318,7 +318,7 @@
       "value_key": "s80_s20",
       "value_file": "observatorio_2025.json",
       "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/76846?nult=1",
-      "value_year": null,
+      "value_year": 2025,
       "value_unit": "ratio",
       "validation": "validado"
     },

@@ -27,7 +27,7 @@ for row in rows:
         'value_key': key,
         'value_file': 'observatorio_2025.json' if obs else ('indicadores_extra.json' if extra else None),
         'source_url': url,
-        'value_year': (value or {}).get('year'),
+        'value_year': (value or {}).get('year') or (bs.OBS.get('year') if obs else None),
         'value_unit': (value or {}).get('unit'),
         'validation': 'validado' if row['estado'].strip().lower()=='validado' else 'pendiente',
     })
