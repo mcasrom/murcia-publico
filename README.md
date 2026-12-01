@@ -80,3 +80,11 @@ Este directorio es un trabajo local. No está desplegado en `murcia.pruebapublic
 
 - `data/datos_2025_conciliados.json` separa los valores 2025 verificados de los pendientes.
 - `docs/REVISION-DATOS-20261201.md` documenta por qué no se carga el bloque con 38.994 €, 25,7 %, 8,1 % ni 4,5.
+
+
+## Mapa municipal y actualización
+
+- `municipios.html` muestra los 45 municipios con población 2025, variación 2016–2025, top 10 de crecimiento y municipios que decrecen.
+- Actualizar datos y regenerar: `python3 scripts/refresh_municipios.py`.
+- Si la descarga falla, se conserva el JSON anterior; no se vacían los datos.
+- La fuente operativa es la explotación pública del padrón usada por elecciones29n. Límites: SpainLayers.

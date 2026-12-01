@@ -65,6 +65,8 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem
 .bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
 .mapa-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr);gap:18px;align-items:start;margin:18px 0}
 .mapa{position:relative;border:1px solid var(--line);background:#f8fbfb;padding:8px;overflow:hidden}.mapa svg{display:block;width:100%;height:auto}.mapa path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:filter .15s,opacity .15s}.mapa path:hover{filter:brightness(1.18);stroke:#172033;stroke-width:1.5}.mapa .tooltip{position:absolute;z-index:3;pointer-events:none;background:#0f172a;color:#fff;padding:6px 9px;font-size:.78rem;border-radius:3px;display:none;white-space:nowrap}.legend{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:center;margin:8px 0;color:#475569;font-size:.8rem}.legend i{width:18px;height:10px;display:inline-block;border:1px solid #fff}.municipios-table{max-height:580px;overflow:auto}.municipios-table table{min-width:420px}.municipios-table th{position:sticky;top:0;z-index:1}.municipios-table tr:hover td{background:#f0fdfa}
+.growth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.growth-card{border:1px solid var(--line);background:#fff;padding:14px}.growth-card h3{font-size:1rem;margin:0 0 10px}.growth svg{display:block;width:100%;height:auto}.growth .note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.badge{display:inline-block;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#166534;font-size:.75rem;font-weight:700}.down{color:#9f1239}.up{color:#166534}
+@media(max-width:760px){.growth-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.mapa-wrap{grid-template-columns:1fr}.municipios-table{max-height:none}}
 """
 
@@ -646,9 +648,30 @@ def _municipios_svg() -> tuple[str, list[tuple[int, int, int, int, int]]]:
     return svg, legend
 
 
+def growth_svg(rows: list[dict], title: str, color: str, negative: bool = False) -> str:
+    rows = rows[:10]
+    W, H = 760, 38 + 30 * len(rows)
+    left, right, top, row = 214, 78, 34, 30
+    mx = max((abs(r["var"] or 0) for r in rows), default=1) or 1
+    parts = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)}"><rect width="100%" height="100%" fill="#fff"/>',
+             f'<text x="12" y="22" font-family="system-ui" font-size="14" font-weight="700" fill="#172033">{esc(title)}</text>']
+    for i, r in enumerate(rows):
+        y = top + i * row; val = r.get("var") or 0; width = (W-left-right) * abs(val) / mx
+        x = left
+        width = max(3, width)
+        parts.append(f'<text x="{left-9}" y="{y+14}" text-anchor="end" font-family="system-ui" font-size="11" fill="#334155">{esc(r["name"])}</text>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{width:.1f}" height="16" fill="{color}" rx="2"/>')
+        label = ("+" if val >= 0 else "−") + f"{abs(val):.1f} %".replace(".", ",")
+        parts.append(f'<text x="{x+width+6:.1f}" y="{y+13}" font-family="system-ui" font-size="10" font-weight="700" fill="{color}">{esc(label)}</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
 def municipios_page() -> str:
     svg, legend = _municipios_svg()
     rows = sorted([r for r in MUNICIPIOS if r.get("pob_2025") is not None], key=lambda r: -r["pob_2025"])
+    top_growth = sorted([r for r in MUNICIPIOS if r.get("var") is not None], key=lambda r: -r["var"])[:10]
+    bottom_growth = sorted([r for r in MUNICIPIOS if r.get("var") is not None], key=lambda r: r["var"])[:3]
     body_rows = []
     for i, r in enumerate(rows, 1):
         var = r.get("var")
@@ -660,7 +683,12 @@ def municipios_page() -> str:
 <div class="mapa-wrap"><div class="mapa" id="mapa">{svg}<div class="tooltip" id="tooltip"></div></div>
 <div class="card"><h2>Población 2025</h2><p>Total regional: <strong>{fmt_int(sum(r['pob_2025'] for r in rows))}</strong> habitantes en {len(rows)} municipios.</p><p class="small">El color representa población, no renta ni servicios. Los municipios pequeños no son “peores” por tener menos población.</p>{legend}<p class="small">Fuente: INE, Padrón municipal; explotación de datos de elecciones29n-osint. Límites: SpainLayers. Periodo: 2025.</p></div></div>
 <div class="municipios-table"><table id="tabla-municipios"><thead><tr><th>#</th><th>Municipio</th><th>Población 2025</th><th>Var. 2016–2025</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>
-<p class="small"><a href="monitor.html">Volver al monitor</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
+<h2>Crecen y decrecen</h2>
+<div class="growth-grid">
+<div class="growth-card"><h3>Crecimiento 2016–2025 · top 10</h3><div class="growth">{growth_svg(top_growth, "Variación relativa de población · %", "#0b5cad")}</div><p class="note"><strong>Villanueva del Río Segura</strong> supera el 60 %: pasa de <strong>2.560</strong> a <strong>4.111</strong> habitantes (<strong>+1.551</strong>). Es relevante, pero su base es pequeña: un porcentaje alto no equivale a un crecimiento absoluto alto.</p></div>
+<div class="growth-card"><h3>Decrecimiento 2016–2025</h3><div class="growth">{growth_svg(bottom_growth, "Variación relativa de población · %", "#be123c", negative=True)}</div><p class="note">Solo tres municipios pierden población en el periodo: Ricote, Moratalla y Cehegín. La caída es moderada y no se extrapola.</p></div>
+</div>
+<p class="small">La variación es relativa al padrón de 2016. No mide bienestar, vivienda ni servicios. <a href="monitor.html">Volver al monitor</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 <script>
 const tip=document.getElementById('tooltip'); const map=document.getElementById('mapa');
 document.querySelectorAll('#mapa path[data-code]').forEach(p=>{{

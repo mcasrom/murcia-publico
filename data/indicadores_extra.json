@@ -46,5 +46,36 @@
     "url": "http://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU260/excel/sec8.xls",
     "unit": "ratio",
     "note": "CARM · Indicadores Hospitalarios, PU260, tabla 7. Último año: 2020. No incluye atención primaria."
+  },
+  "gasto_alumno": {
+    "label": "Gasto público por alumno no universitario",
+    "murcia": 6088.0,
+    "national": 6851.0,
+    "gap_eur": -763.0,
+    "year": 2023,
+    "table": "MEFP B4.6",
+    "url": "https://www.educacionfpydeportes.gob.es/dam/jcr:5d6ffa47-ff10-48d7-af1d-a43245a562cf/b4.xlsx",
+    "unit": "euros",
+    "note": "Gasto público por alumno público y concertado; enseñanza no universitaria; año 2023."
+  },
+  "idoneidad_15": {
+    "label": "Tasa de idoneidad a los 15 años",
+    "murcia": 69.0,
+    "national": 75.7,
+    "gap_pp": -6.7,
+    "year": "2023-24",
+    "url": "https://www.educacionfpydeportes.gob.es/dam/jcr:e9366cb1-7e92-438b-8a65-36bc8d8a0800/c2.xlsx",
+    "unit": "%",
+    "note": "MEFP C2.1; alumnado en el curso teórico correspondiente; 2023-24."
+  },
+  "escolarizacion_0_2": {
+    "label": "Escolarización de 0 a 2 años",
+    "murcia": 31.45,
+    "national": 47.95,
+    "gap_pp": -16.5,
+    "year": "2023-24",
+    "url": "https://www.educacionfpydeportes.gob.es/dam/jcr:b6431132-14a2-4010-a70e-b14f696b8181/d1.xlsx",
+    "unit": "%",
+    "note": "MEFP D1.4; tasa neta de escolaridad 0-2 años; primer ciclo de Educación Infantil; 2023-24. No es 0-3."
   }
 }
