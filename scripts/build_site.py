@@ -471,7 +471,12 @@ def read_csv(path: Path) -> list[dict]:
 
 def table(rows: list[dict], columns: list[tuple[str, str]]) -> str:
     head = "".join(f"<th>{html.escape(label)}</th>" for _, label in columns)
-    body = "".join("<tr>" + "".join(f"<td>{html.escape(str(row.get(key) or '—'))}</td>" for key, _ in columns) + "</tr>" for row in rows)
+    def cell(row: dict, key: str) -> str:
+        value = row.get(key) or ""
+        if key.endswith("_url") and value:
+            return f'<a href="{html.escape(value, quote=True)}" target="_blank" rel="noopener">fuente ↗</a>'
+        return html.escape(str(value or "—"))
+    body = "".join("<tr>" + "".join(f"<td>{cell(row, key)}</td>" for key, _ in columns) + "</tr>" for row in rows)
     return f'<div class="table-wrap"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
@@ -579,9 +584,9 @@ def asamblea_page() -> str:
 <h2>Decisiones e iniciativas</h2>
 {f'<div class="notice"><strong>Sin filas cargadas.</strong> No hay decisiones, resultados ni costes verificados en esta página. Se incorporarán solo desde actas o documentos oficiales. El contrato está en <code>data/asamblea_schema.json</code>.</div>' if not ini else table(ini, [("fecha","Fecha"),("tipo","Tipo"),("organo","Órgano"),("titulo","Título"),("proponente","Proponente"),("materia","Materia"),("administracion","Administración"),("estado","Estado"),("resultado","Resultado"),("ejecucion","Ejecución")])}
 <h2>Comisiones</h2>
-{f'<p class="muted">Sin comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes")])}
+{f'<p class="muted">Sin comisiones cargadas.</p>' if not com else table(com, [("fecha","Fecha"),("comision","Comisión"),("orden","Orden del día"),("decisiones","Decisiones"),("asistentes","Asistentes"),("fuente_url","Fuente")])}
 <h2>Asistencia</h2>
-{f'<p class="muted">Sin asistencia cargada. No se infiere del hemiciclo.</p>' if not asi else table(asi, [("fecha","Fecha"),("organo","Órgano"),("miembro","Miembro"),("grupo","Grupo"),("asistencia","Asistencia")])}
+{f'<p class="muted">Sin asistencia cargada. No se infiere del hemiciclo.</p>' if not asi else table(asi, [("fecha","Fecha"),("organo","Órgano"),("miembro","Miembro"),("grupo","Grupo"),("asistencia","Asistencia"),("fuente_url","Fuente")])}
 <div class="notice"><strong>Límite:</strong> la Asamblea no ofrece hoy una vía automática estable desde el servidor. El monitor distingue lo que está cargado de lo que falta y no convierte un hueco en una conclusión.</div>
 <p class="small"><a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a> · <a href="diagnostico.html">Diagnóstico</a> · <a href="https://www.asambleamurcia.es/diputados?leg=11">Asamblea Regional</a></p>
 """
