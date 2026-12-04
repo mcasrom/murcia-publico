@@ -1,6 +1,6 @@
 # Asamblea Regional · seguimiento manual
 
-**Estado:** 5 acuerdos y 2 comisiones con acta oficial cargados a mano; sin asistencia ni costes. La web pública responde 200, pero no hay API estable. Sin publicación.
+**Estado:** 5 acuerdos y 2 comisiones con acta oficial cargados a mano; decisiones de las comparecencias extraídas, sin asistencia ni costes. La web pública responde 200, pero no hay API estable. Sin publicación.
 
 ## Qué se quiere medir
 
