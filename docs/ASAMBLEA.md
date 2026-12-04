@@ -1,6 +1,6 @@
 # Asamblea Regional · seguimiento manual
 
-**Estado:** esquema local, sin datos cargados y sin publicación.
+**Estado:** 5 acuerdos oficiales cargados a mano; sin comisiones, asistencia ni costes. La web pública responde 200, pero no hay API estable. Sin publicación.
 
 ## Qué se quiere medir
 
@@ -18,7 +18,7 @@
 
 ## Reglas
 
-- Carga manual o semiautomática; la web de la Asamblea devuelve 400 desde el servidor.
+- Carga manual; la web pública responde 200, pero el buscador/API/BOE no ofrece una vía automática estable.
 - Cada fila necesita `fuente_url`.
 - `coste_estado` solo puede ser `documentado`, `estimado` o `sin_costear`; no se rellena por intuición.
 - Sin nombres de personas fuera de cargos públicos y actos oficiales.

@@ -2,7 +2,7 @@
   "version": 1,
   "entity": "iniciativa_parlamentaria",
   "source": "Asamblea Regional de Murcia",
-  "source_status": "manual; la web devuelve 400 al servidor",
+  "source_status": "manual; páginas públicas 200; sin API estable",
   "required": [
     "id", "tipo", "organo", "fecha", "titulo", "proponente", "estado",
     "resultado", "materia", "administracion", "fuente_url", "capturado_at"

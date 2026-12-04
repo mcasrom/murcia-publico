@@ -553,7 +553,7 @@ def asamblea_page() -> str:
     ]
     body = f"""
 <section class="hero"><p class="eyebrow">Murcia · observación de la vida política</p><h1>La Asamblea, a la vista.</h1><p class="lead">Monitor de la Asamblea Regional: composición, agenda, actas y actividad documentada. No es una encuesta, no es una proyección electoral y no atribuye intenciones.</p></section>
-<div class="notice"><strong>Monitor en construcción.</strong> La composición y el inventario están cargados. Las decisiones, los costes y la asistencia todavía no: no se rellenan con prensa ni con estimaciones. La Asamblea devuelve 400 al servidor; la vía es manual o fase 2.</div>
+<div class="notice"><strong>Monitor en construcción.</strong> La composición y el inventario están cargados. Hay <strong>5 acuerdos oficiales</strong> cargados a mano; las comisiones, la asistencia y los costes siguen sin datos. La web pública responde, pero no ofrece una API estable; no se rellena con prensa ni estimaciones.</div>
 <div class="kpis">
 <div class="kpi"><b>{total}</b><span>escaños</span></div>
 <div class="kpi"><b>{majority}</b><span>mayoría</span></div>
@@ -623,7 +623,7 @@ def monitor_page() -> str:
 <h2 id="politica">1. Vida política</h2>
 <div class="grid">
 <div class="card"><h2>Asamblea Regional</h2><p>{total} escaños · mayoría {majority} · {len(groups)} grupos.</p><div class="hemi-wrap">{hemi_regional_svg(groups)}</div>{hemi_legend(groups)}<p class="small"><a href="asamblea.html">Abrir monitor de vida política →</a></p></div>
-<div class="card"><h2>Actividad registrada</h2><p><strong>207</strong> actas (144 Pleno + 63 comisiones) · <strong>196</strong> acuerdos (5 Diputación + 102 Junta + 89 Mesa).</p><p class="small">Decisiones, costes y asistencia: pendientes de acta. La web de la Asamblea devuelve 400 al servidor.</p><p class="small"><a href="asamblea.html">Ver agenda y composición →</a></p></div>
+<div class="card"><h2>Actividad registrada</h2><p><strong>207</strong> actas (144 Pleno + 63 comisiones) · <strong>196</strong> acuerdos (5 Diputación + 102 Junta + 89 Mesa).</p><p class="small">Decisiones, costes y asistencia: pendientes de acta. Acuerdos cargados a mano; la web no ofrece una API estable.</p><p class="small"><a href="asamblea.html">Ver agenda y composición →</a></p></div>
 </div>
 
 <h2 id="ciudadania">2. Vida de los ciudadanos</h2>

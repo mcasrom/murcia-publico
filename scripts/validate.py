@@ -77,12 +77,15 @@ if model_p.exists():
                 errors.append(f"{page_name}: muestra indicador en revisión {r.get('id')}")
 
 asm = WEB / "asamblea.html"
+asm_rows = read_csv("asamblea_iniciativas.csv")
 if asm.exists():
     atext = asm.read_text(encoding="utf-8")
-    if "Sin filas cargadas" not in atext:
+    if asm_rows and "López Miras comparecerá" not in atext:
+        errors.append("asamblea.html: no muestra los acuerdos cargados")
+    if not asm_rows and "Sin filas cargadas" not in atext:
         errors.append("asamblea.html: falta el estado de 0 filas")
-    if "400" not in atext:
-        errors.append("asamblea.html: falta la explicación del 400")
+    if "no ofrece una API estable" not in atext:
+        errors.append("asamblea.html: falta la explicación de la fuente")
 
 for p in sorted(WEB.glob("*.html")):
     text = p.read_text(encoding="utf-8")
