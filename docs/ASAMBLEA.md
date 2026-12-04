@@ -1,6 +1,6 @@
 # Asamblea Regional · seguimiento manual
 
-**Estado:** 5 acuerdos oficiales cargados a mano; sin comisiones, asistencia ni costes. La web pública responde 200, pero no hay API estable. Sin publicación.
+**Estado:** 5 acuerdos y 2 comisiones con acta oficial cargados a mano; sin asistencia ni costes. La web pública responde 200, pero no hay API estable. Sin publicación.
 
 ## Qué se quiere medir
 
@@ -31,4 +31,4 @@
 
 ## Próximo paso
 
-Cargar 5–10 decisiones y 2–3 comisiones de prueba desde documentos oficiales; después revisar la página local.
+Cargados 5 acuerdos y 2 comisiones con acta. Quedan asistencia, costes y más comisiones si aportan.

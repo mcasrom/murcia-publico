@@ -26,7 +26,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - **15 indicadores publicables** de 24; **9 en revisión** (8 candidatos y 1 bloqueado). Solo los 15 publicables aparecen en los módulos y en el registro público; los 9 restantes no se muestran como datos.
 - Los 5 con dato 2025 son esperanza de vida, AROPE, carencia, renta y S80/S20; el resto usa el último año disponible (2020, 2023 o 2023-24) y no se presenta como 2025.
 - **S2 añadió 1 fuente nueva validada**; eso no cambia los 15 del modelo S1. La etiqueta pública es “publicable”, no “verdad definitiva”.
-- `scripts/build_model.py` genera `data/indicadores_model.json`; `build_site.py` consume ese modelo. `scripts/validate.py` comprueba inventario, modelo, totales de la Asamblea y `noindex`. `scripts/validate_asamblea.py` valida el contrato; hay **5 acuerdos oficiales** cargados a mano. La web pública responde 200, pero no hay API estable; comisiones, asistencia y costes siguen sin datos.
+- `scripts/build_model.py` genera `data/indicadores_model.json`; `build_site.py` consume ese modelo. `scripts/validate.py` comprueba inventario, modelo, totales de la Asamblea y `noindex`. `scripts/validate_asamblea.py` valida el contrato; hay **5 acuerdos oficiales** cargados a mano. La web pública responde 200, pero no hay API estable; hay **2 comisiones con acta oficial** cargadas. Asistencia y costes siguen sin datos.
 - La web se publica como **beta noindex** en `/murcia/`; no se enlaza desde la landing, no tiene sitemap y no se distribuye.
 
 ## Estructura
