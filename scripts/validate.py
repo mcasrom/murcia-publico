@@ -64,6 +64,26 @@ if units("Actas") != 207:
 if units("Acuerdos") != 196:
     errors.append(f"asamblea_inventario: Acuerdos={units('Acuerdos')}, se esperaban 196")
 
+# La beta pública no debe listar indicadores en revisión como si fueran datos.
+public_pages = ["index.html", "salud.html", "educacion.html", "proteccion-social.html", "cuentas.html", "fuentes.html"]
+if model_p.exists():
+    for r in mrows:
+        if r.get("estado") == "validado":
+            continue
+        name = r.get("indicador") or ""
+        for page_name in public_pages:
+            page = WEB / page_name
+            if page.exists() and name and name in page.read_text(encoding="utf-8"):
+                errors.append(f"{page_name}: muestra indicador en revisión {r.get('id')}")
+
+asm = WEB / "asamblea.html"
+if asm.exists():
+    atext = asm.read_text(encoding="utf-8")
+    if "Sin filas cargadas" not in atext:
+        errors.append("asamblea.html: falta el estado de 0 filas")
+    if "400" not in atext:
+        errors.append("asamblea.html: falta la explicación del 400")
+
 for p in sorted(WEB.glob("*.html")):
     text = p.read_text(encoding="utf-8")
     if 'name="robots" content="noindex,nofollow"' not in text:

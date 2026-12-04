@@ -214,14 +214,14 @@ def home(rows: list[dict]) -> str:
     pending_total = len(rows) - valid_total
     cards = "".join(
         f'<div class="card"><h2><a href="{slug}">{label}</a></h2><p>{desc}</p><p class="small">'
-        f'{valid[key]}/{counts[key]} validados · {counts[key] - valid[key]} pendientes</p></div>'
+        f'{valid[key]}/{counts[key]} publicables · {counts[key] - valid[key]} en revisión</p></div>'
         for key, (slug, label, desc) in MODULES.items()
     )
     body = f"""
 <section class="hero"><p class="eyebrow">Beta pública noindex · datos en revisión</p>
 <h1>Los servicios públicos, los recursos y las desigualdades.</h1>
 <p class="lead">Observatorio regional para documentar qué falla, qué se mantiene y qué no se publica. Esta beta permite consultar el método y los datos disponibles; los huecos se muestran como huecos.</p></section>
-<div class="notice"><strong>Estado del inventario:</strong> <strong>{valid_total}</strong> validados y <strong>{pending_total}</strong> pendientes de 24. Los pendientes siguen en validación de fuente, serie, comparabilidad y competencia; no se presentan como conclusiones.</div>
+<div class="notice"><strong>Estado del inventario:</strong> <strong>{valid_total}</strong> indicadores publicables y <strong>{pending_total}</strong> en revisión de 24. Los indicadores en revisión no se muestran como datos ni como conclusiones.</div>
 <div class="grid">{cards}</div>
 <div class="section-title"><h2>Monitor de la región</h2></div>
 <div class="card"><h2><a href="monitor.html">Cuatro capas, una lectura</a></h2><p>Vida política, condiciones de vida, dinero público y aportaciones. KPIs con fuente, año y estado; sin índice único.</p><p class="small">Aportaciones: en preparación.</p></div>
@@ -325,16 +325,15 @@ def module_page(key: str, rows: list[dict]) -> str:
 <div class="kpi"><b>{fmt_int(DEBT['deuda_por_habitante_2025'])} €</b><span>deuda/hab. 2025</span></div>
 <div class="kpi"><b>{fmt1(DEBT['deuda_pib_2025'])} %</b><span>deuda/PIB 2025</span></div>
 </div><p class="small">Presupuesto inicial 2023, no ejecución. Deuda anual de la CARM, no consolidada. Los importes sociales no equivalen a gasto social consolidado.</p>"""
-        c24 = CONTRATOS["2024"]; c25 = CONTRATOS["2025"]
-        cuentas_block += f"""<div class="grid"><div class="card"><h2>Contratos menores · 2024</h2><p><strong>{fmt_int(c24['rows'])}</strong> contratos · <strong>{fmt1k(c24['importe_eur']/1e6)} M€</strong> · <strong>{fmt_int(c24['proveedores'])}</strong> proveedores.</p><p class="small">Mayor proveedor: {esc(c24['top_proveedor'])} · <strong>{fmt1(c24['top_cuota_pct'])} %</strong> del importe. No es el total de contratación.</p></div>
-<div class="card"><h2>Contratos menores · 2025</h2><p><strong>{fmt_int(c25['rows'])}</strong> contratos · <strong>{fmt1k(c25['importe_eur']/1e6)} M€</strong> · <strong>{fmt_int(c25['proveedores'])}</strong> proveedores.</p><p class="small">Dato parcial de 2025; no se compara como año cerrado. <a href="{esc(c25['fuente'])}">CSV CARM</a></p></div></div>"""
+        cuentas_block += '<p class="small"><strong>Contratación menor:</strong> fuente localizada, pero no se publica como indicador hasta validar definición, cobertura y año.</p>'
+
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
-<div class="notice"><strong>Datos cuando hay fuente validada.</strong> No se muestran filas vacías: los indicadores pendientes quedan abajo, con su nombre, para no confundir un hueco con una cifra.</div>
+<div class="notice"><strong>Datos cuando hay fuente validada.</strong> No se muestran filas vacías ni indicadores en revisión: un hueco no se convierte en una cifra.</div>
 {cuentas_block}
 <p class="small"><strong>{len(table_rows)} de {len(items)} indicadores con dato validado.</strong></p>
 {f'<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia (último)</th><th>España (último)</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>' if table_rows else '<div class="notice"><strong>Sin datos validados todavía.</strong> No se publica una tabla vacía ni se rellena con estimaciones.</div>'}
-{f'<details><summary>Indicadores pendientes ({len(pending)})</summary><p class="small">{esc(" · ".join(pending))}</p></details>' if pending else ''}
+{f'<p class="small"><strong>{len(pending)} indicadores en revisión</strong> no se muestran hasta validar fuente, definición y comparabilidad.</p>' if pending else ''}
 <p class="small"><a href="index.html">Volver al inicio</a> · <a href="metodo.html">Método</a> · <a href="fuentes.html">Fuentes</a></p>
 """
     return layout(label, desc, body, slug)
@@ -361,17 +360,18 @@ def method_page() -> str:
 
 def sources_page() -> str:
     model = json.loads(MODEL.read_text(encoding="utf-8"))["indicators"]
+    public_model = [r for r in model if r.get("estado") == "validado"]
     source_rows = "".join(
         f'<tr><td><code>{esc(r["id"])}</code></td><td>{esc(r["indicador"])}</td>'
         f'<td>{esc(r["ambito"])}</td><td>{esc(r["fuente"])}</td><td>{esc(r["unidad"])}</td>'
-        f'<td><span class="status {esc(r["estado"])}">{esc(STATUS.get(r["estado"], r["estado"]))}</span></td>'
+        f'<td><span class="status validado">Publicable</span></td>'
         f'<td>{f'<a href="{esc(r["source_url"])}" target="_blank" rel="noopener">fuente ↗</a>' if r.get("source_url") else "—"}</td></tr>'
-        for r in model
+        for r in public_model
     )
     valid = sum(1 for r in model if r.get("estado") == "validado")
     body = f"""
 <section class="hero"><p class="eyebrow">Fuentes · S0</p><h1>Qué responde y qué bloquea.</h1><p class="lead">Pruebas realizadas desde el servidor el 30-nov-2026. No se usa un bypass de antibot.</p></section>
-<div class="notice"><strong>Registro canónico:</strong> {valid} indicadores validados de {len(model)}. Cada fila enlaza la fuente cuando existe; un hueco se muestra como hueco.</div>
+<div class="notice"><strong>Registro público:</strong> {valid} indicadores publicables de {len(model)}. Los {len(model)-valid} restantes siguen en revisión y no se publican como datos.</div>
 <h2>Estado de acceso</h2>
 <div class="table-wrap"><table><thead><tr><th>Fuente</th><th>Estado</th><th>Uso previsto</th></tr></thead><tbody>
 <tr><td>datosabiertos.regiondemurcia.es</td><td>200 · CKAN</td><td>Presupuesto, salud y contratos</td></tr>
