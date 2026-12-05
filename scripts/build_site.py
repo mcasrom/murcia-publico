@@ -335,7 +335,19 @@ def module_page(key: str, rows: list[dict]) -> str:
 <div class="kpi"><b>{fmt_int(DEBT['deuda_por_habitante_2025'])} €</b><span>deuda/hab. 2025</span></div>
 <div class="kpi"><b>{fmt1(DEBT['deuda_pib_2025'])} %</b><span>deuda/PIB 2025</span></div>
 </div><p class="small">Presupuesto inicial 2023, no ejecución. Deuda anual de la CARM, no consolidada. Los importes sociales no equivalen a gasto social consolidado.</p>"""
-        cuentas_block += '<p class="small"><strong>Contratación menor:</strong> fuente localizada, pero no se publica como indicador hasta validar definición, cobertura y año.</p>'
+        filas_contratos = []
+        for year in ("2023", "2024", "2025"):
+            c = CONTRATOS.get(year)
+            if not c:
+                continue
+            filas_contratos.append(
+                f'<tr><td>{year}</td><td>{fmt_int(c["rows"])}</td><td>{fmt1k(c["importe_eur"] / 1e6)} M€</td>'
+                f'<td>{fmt_int(c["proveedores"])}</td><td>{esc(c["top_proveedor"])}</td>'
+                f'<td>{fmt1(c["top_cuota_pct"])} %</td><td><a href="{esc(c["fuente"])}" target="_blank" rel="noopener">CSV</a></td></tr>'
+            )
+        cuentas_block += f'''<h2 id="contratacion">Contratación menor 2023–2025</h2>
+<div class="table-wrap"><table><thead><tr><th>Año</th><th>Contratos</th><th>Importe</th><th>Proveedores</th><th>Principal adjudicatario</th><th>Cuota del primero</th><th>Fuente</th></tr></thead><tbody>{''.join(filas_contratos)}</tbody></table></div>
+<p class="small"><strong>Contexto, no indicador de bienestar.</strong> Contratación menor, no el total de contratación. 2023–2025 están completos; 2025 cerrado; 2026 no disponible. La cuota del principal adjudicatario es una alerta descriptiva, no una acusación.</p>'''
 
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
