@@ -113,5 +113,18 @@
     "unit": "puntos",
     "note": "MEFP PISA 2022, tabla 2.1; comparación con Total UE. Lectura Murcia 468,2 (UE 474,7); ciencias 481,6 (UE 484,3).",
     "national_label": "UE"
+  },
+  "gasto_sanitario_contexto": {
+    "label": "Gasto sanitario público consolidado, sector CCAA",
+    "year": 2022,
+    "murcia_meur": 3021,
+    "national_meur": 84206,
+    "murcia_eur_hab": 1960,
+    "national_eur_hab": 1769,
+    "murcia_pib_pct": 8.4,
+    "national_pib_pct": 6.3,
+    "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/sisInfSanSNS/tablasEstadisticas/InfAnual2024/INFORME_ANUAL_2024.pdf",
+    "sha256": "c41b8cc94f7b50ab86584557d6eead5d610be1b72819326afb8cc12feb6449f7",
+    "note": "Informe Anual del SNS 2024, tabla 5-22; dato 2022 de la EGSP. Gasto consolidado del sector CCAA, no gasto total del SNS ni ejecución de 2025."
   }
 }

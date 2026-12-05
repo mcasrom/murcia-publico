@@ -325,6 +325,14 @@ def module_page(key: str, rows: list[dict]) -> str:
 <div class="kpi"><b>2.585,3 M€</b><span>presupuesto sanitario inicial 2026</span></div>
 <div class="kpi"><b>2025</b><span>camas · 2020 médicos</span></div>
 </div><p class="small">Presupuesto sanitario inicial de la CARM, no ejecución. Camas: Catálogo Nacional de Hospitales 2025. Médicos: último dato de la CREM, 2020. No se mezclan con 2026.</p>"""
+        g = EXTRA["gasto_sanitario_contexto"]
+        cuentas_block += f"""<h2>Gasto sanitario público 2022</h2>
+<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia</th><th>España</th><th>Diferencia</th></tr></thead><tbody>
+<tr><td>Gasto por habitante</td><td>{fmt_int(g["murcia_eur_hab"])} €</td><td>{fmt_int(g["national_eur_hab"])} €</td><td>+{fmt_int(g["murcia_eur_hab"] - g["national_eur_hab"])} €</td></tr>
+<tr><td>Peso sobre el PIB</td><td>{fmt1(g["murcia_pib_pct"])} %</td><td>{fmt1(g["national_pib_pct"])} %</td><td>+{fmt1(g["murcia_pib_pct"] - g["national_pib_pct"])} pp</td></tr>
+<tr><td>Gasto consolidado</td><td>{fmt_int(g["murcia_meur"])} M€</td><td>{fmt_int(g["national_meur"])} M€</td><td>—</td></tr>
+</tbody></table></div>
+<p class="small"><strong>Contexto, no KPI.</strong> Dato {g["year"]} de la EGSP; sector CCAA, no gasto total del SNS ni ejecución de 2025. Fuente: <a href="{esc(g["url"])}" target="_blank" rel="noopener">Informe Anual del SNS 2024, tabla 5-22</a>.</p>"""
     if key == "Cuentas":
         social = BUDGET.get("importes_meur", {})
         social_total = sum(float(social.get(str(p), 0)) for p in (312, 313, 314))
