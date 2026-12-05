@@ -20,13 +20,18 @@
     "unit": "%"
   },
   "camas": {
-    "label": "Camas en funcionamiento por 1.000 habitantes",
-    "murcia": 3.1,
+    "label": "Camas hospitalarias por 1.000 habitantes",
+    "murcia": 3.16,
     "national": null,
-    "year": 2020,
-    "url": "https://econet.carm.es/web/crem/inicio/-/crem/sicrem/PU261/xml/xml9.xml",
+    "year": 2025,
+    "url": "https://www.sanidad.gob.es/estadEstudios/estadisticas/sisInfSanSNS/ofertaRecursos/hospitales/docs/CNH_2025.xlsx",
     "unit": "ratio",
-    "note": "Último año publicado en PU261: 2020. No es un dato de 2025."
+    "note": "Catálogo Nacional de Hospitales 2025; 5.015 camas en 29 centros; público 2,12 y privado 1,02 por 1.000. No es la serie PU261 (2020) y no distingue camas instaladas/funcionantes.",
+    "total_camas": 5015,
+    "centros": 29,
+    "publico_1000": 2.12,
+    "privado_1000": 1.02,
+    "mutuas_1000": 0.02
   },
   "educacion_abandono": {
     "label": "Abandono educativo temprano",

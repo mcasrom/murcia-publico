@@ -323,8 +323,8 @@ def module_page(key: str, rows: list[dict]) -> str:
     if key == "Salud":
         cuentas_block = """<div class="kpis">
 <div class="kpi"><b>2.585,3 M€</b><span>presupuesto sanitario inicial 2026</span></div>
-<div class="kpi"><b>2020</b><span>último año de camas y médicos</span></div>
-</div><p class="small">Presupuesto sanitario inicial de la CARM, no ejecución. Las tasas de camas y médicos hospitalarios son de 2020, el último año publicado en la tabla. No se mezclan con 2026.</p>"""
+<div class="kpi"><b>2025</b><span>camas · 2020 médicos</span></div>
+</div><p class="small">Presupuesto sanitario inicial de la CARM, no ejecución. Camas: Catálogo Nacional de Hospitales 2025. Médicos: último dato de la CREM, 2020. No se mezclan con 2026.</p>"""
     if key == "Cuentas":
         social = BUDGET.get("importes_meur", {})
         social_total = sum(float(social.get(str(p), 0)) for p in (312, 313, 314))
@@ -397,7 +397,8 @@ def sources_page() -> str:
 <h2>Estado de acceso</h2>
 <div class="table-wrap"><table><thead><tr><th>Fuente</th><th>Estado</th><th>Uso previsto</th></tr></thead><tbody>
 <tr><td>datosabiertos.regiondemurcia.es</td><td>200 · CKAN</td><td>Presupuesto, salud y contratos</td></tr>
-<tr><td>datosabiertos.carm.es · contratos menores 2023</td><td>200 · CSV 7,6 MB</td><td>Fiscalización histórica</td></tr>
+<tr><td>datosabiertos.carm.es · contratos menores 2023–2025</td><td>200 · CSV</td><td>Contratación menor; 2025 completo</td></tr>
+<tr><td>sanidad.gob.es · CNH 2025</td><td>200 · XLSX</td><td>Camas hospitalarias</td></tr>
 <tr><td>econet.carm.es · consultas por áreas</td><td>200 · XLS</td><td>Actividad sanitaria</td></tr>
 <tr><td>www.carm.es</td><td>Radware</td><td>No automatizar</td></tr>
 <tr><td>transparencia.carm.es</td><td>Radware</td><td>No automatizar</td></tr>

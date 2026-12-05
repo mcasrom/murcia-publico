@@ -24,7 +24,7 @@ Los servicios públicos, los recursos y las desigualdades. Lo que funciona, lo q
 - S1: inventario de **24 indicadores candidatos**.
 - S1.1: **12 seleccionados** para el MVP; 12 descartados o en fase 2 (`docs/S1-VALIDACION-INDICADORES.md`).
 - **15 indicadores publicables** de 24; **9 en revisión** (8 candidatos y 1 bloqueado). Solo los 15 publicables aparecen en los módulos y en el registro público; los 9 restantes no se muestran como datos.
-- Los 7 con dato 2025 son esperanza de vida, abandono educativo, AROPE, carencia, baja intensidad de trabajo, renta por hogar y S80/S20; el resto usa el último año disponible (2020, 2023 o 2023-24) y no se presenta como 2025.
+- Los 8 con dato 2025 son esperanza de vida, abandono educativo, AROPE, carencia, baja intensidad de trabajo, renta por hogar, S80/S20 y camas; médicos sigue en 2020; el resto usa 2023 o 2023-24 y no se presenta como 2025.
 - **S2 añadió 1 fuente nueva validada**; eso no cambia los 15 del modelo S1. La etiqueta pública es “publicable”, no “verdad definitiva”.
 - `scripts/build_model.py` genera `data/indicadores_model.json`; `build_site.py` consume ese modelo. `scripts/validate.py` comprueba inventario, modelo, totales de la Asamblea y `noindex`. `scripts/validate_asamblea.py` valida el contrato; hay **5 acuerdos oficiales** cargados a mano. La web pública responde 200, pero no hay API estable; hay **2 comisiones con acta oficial** cargadas. Decisiones extraídas y **22 registros de asistencia** documentados; costes siguen sin datos.
 - La web se publica como **beta noindex** en `https://murcia.pruebapublica.com/`; no se enlaza desde la landing, no tiene sitemap y no se distribuye.

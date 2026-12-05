@@ -4,3 +4,4 @@ pobreza-arope,Protección social,29288,https://servicios.ine.es/wstempus/js/ES/D
 pobreza-carencia,Protección social,68033,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/68033?nult=1,40,true,83abe9883970b6fcb0d7b2eeabf6274c15026d2c9ecf8a5310d47cd0c214b908,fuente_validada
 pobreza-renta-hogar,Protección social,49146,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/49146?nult=1,40,true,570f938c37397838a35a93f0a15f895c1d3d3e44cecb60fa2d2659337f50db36,fuente_validada
 pobreza-s80-s20,Protección social,76846,https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/76846?nult=1,80,true,40a3adac87314a81193db78183285a492eaa7eb6205060f3dcf86514496a547c,fuente_validada
+salud-camas-1000,Salud,CNH 2025,https://www.sanidad.gob.es/estadEstudios/estadisticas/sisInfSanSNS/ofertaRecursos/hospitales/docs/CNH_2025.xlsx,849,true,052e3baa930011d59779a7b2b6f6d5fced3991c73b86c085271f09464cd1d146,fuente_validada

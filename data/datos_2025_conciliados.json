@@ -1,7 +1,7 @@
 {
   "year": 2025,
   "territory": "Región de Murcia",
-  "status": "interno; 7 datos 2025 validados; gasto por alumno y listas de espera pendientes; camas/médicos son de 2020",
+  "status": "interno; 8 datos de 2025 validados; médicos es de 2020; gasto por alumno y listas de espera pendientes",
   "proteccion_social": {
     "renta_neta_media_hogar_euros": 34155.0,
     "renta_media_hogar_con_alquiler_imputado_euros": 39441.0,
@@ -14,8 +14,8 @@
   },
   "salud": {
     "esperanza_vida_anios": 83.348583,
-    "camas_por_1000_hab_total": 3.1,
-    "camas_por_1000_hab_sms": 2.08,
+    "camas_por_1000_hab_total": 3.16,
+    "camas_por_1000_hab_sms": 2.12,
     "listas_espera_quirurgica_dias_media": null
   },
   "educacion": {
@@ -33,7 +33,7 @@
     "s80_s20_con_alquiler_imputado": "validado INE 76846; no usar mezclado",
     "esperanza_vida": "validado INE 67234",
     "abandono_escolar_temprano": "validado MEFP/EPA 2025; 20,58 %; tabla por CCAA",
-    "camas": "validado CARM 2020 (3,10 total; 2,08 SMS); no es un dato de 2025",
+    "camas": "validado SNS · CNH 2025; 5.015 camas; 3,16 total; 2,12 público; 1,02 privado",
     "listas_espera": "no se publica: sin descarga estable y sin tabla verificada"
   },
   "limits": [
