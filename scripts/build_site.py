@@ -109,6 +109,8 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
     )
+    path = "/" if current == "index.html" else "/" + current
+    canonical = "https://murcia.pruebapublica.com" + path
     return f"""<!doctype html>
 <html lang="es">
 <head>
@@ -117,6 +119,14 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <title>{esc(title)} · Observatorio Público de la Región de Murcia</title>
 <meta name="description" content="{esc(description)}">
 <meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Observatorio Público de la Región de Murcia">
+<meta property="og:title" content="{esc(title)} · Observatorio Público de la Región de Murcia">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>

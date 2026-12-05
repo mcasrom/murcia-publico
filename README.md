@@ -1,6 +1,6 @@
 # murcia-publico · MVP B
 
-Observatorio Público de la Región de Murcia. **Beta pública noindex del S1**, sin distribución y con datos en revisión. URL: `https://www.pruebapublica.com/murcia/`.
+Observatorio Público de la Región de Murcia. **Beta pública noindex del S1**, sin distribución y con datos en revisión. URL: `https://murcia.pruebapublica.com/`.
 
 ## Tesis
 
@@ -76,7 +76,7 @@ S6: QA y lanzamiento en abril de 2027.
 
 ## Aviso
 
-Beta pública **noindex** en `https://www.pruebapublica.com/murcia/`. No está enlazada desde la landing ni en sitemap/social. No es un lanzamiento oficial: los datos siguen en revisión.
+Beta pública **noindex** en `https://murcia.pruebapublica.com/`. No está enlazada desde la landing ni en sitemap/social. No es un lanzamiento oficial: los datos siguen en revisión.
 
 ## Revisión de datos
 
