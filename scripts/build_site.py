@@ -9,6 +9,7 @@ import html
 import json
 import math
 import re
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,8 @@ MUNICIPIOS = json.loads((ROOT / "data" / "murcia-municipios.json").read_text(enc
 MUNI_GEO = json.loads((ROOT / "data" / "murcia-municipios.geojson").read_text(encoding="utf-8"))
 CONTRATOS = json.loads((ROOT / "data" / "contratos_menores.json").read_text(encoding="utf-8"))
 EXTRA = json.loads((ROOT / "data" / "indicadores_extra.json").read_text(encoding="utf-8"))
+ASSETS = ROOT / "assets"
+OG_IMAGE = "https://murcia.pruebapublica.com/assets/og-murcia.png"
 
 MODULES = {
     "Salud": ("salud.html", "Salud pública", "Atención primaria, espera, recursos y actividad asistencial."),
@@ -70,11 +73,51 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-size:.82rem
 .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}.gauge{border:1px solid var(--line);padding:10px 10px 6px;background:#fff}.gauge svg{display:block;width:100%;height:auto}.gauge .g-label{font-size:.85rem;font-weight:700;color:#172033}.gauge .g-ref{font-size:.75rem;color:var(--muted);margin-top:2px}.growth-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.growth-card{border:1px solid var(--line);background:#fff;padding:14px}.growth-card h3{font-size:1rem;margin:0 0 10px}.growth svg{display:block;width:100%;height:auto}.growth .note{font-size:.8rem;color:var(--muted);margin:8px 0 0}.badge{display:inline-block;padding:2px 7px;border-radius:99px;background:#ecfdf5;color:#166534;font-size:.75rem;font-weight:700}.down{color:#9f1239}.up{color:#166534}
 @media(max-width:760px){.growth-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.mapa-wrap{grid-template-columns:1fr}.municipios-table{max-height:none}}
+@media(max-width:650px){
+.table-wrap{overflow:visible;border:0}
+.table-wrap table{display:block;min-width:0}
+.table-wrap thead{display:none}
+.table-wrap tbody,.table-wrap tr{display:block}
+.table-wrap tr{border:1px solid var(--line);border-radius:8px;margin:0 0 12px;padding:3px 0;background:#fff}
+.table-wrap td,.table-wrap th{display:block;width:100%;border:0;padding:7px 12px;min-width:0}
+.table-wrap td::before{content:attr(data-label);display:block;font:700 .68rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.table-wrap td:first-child{font-weight:700;background:var(--paper);border-radius:6px 6px 0 0}
+.table-wrap td:empty{display:none}
+}
 """
 
 
 def esc(value: object) -> str:
     return html.escape("" if value is None else str(value))
+
+
+def label_tables(body: str) -> str:
+    """Añade data-label a las celdas para convertirlas en fichas en móvil."""
+    def one_table(match: re.Match) -> str:
+        table = match.group(0)
+        thead = re.search(r"<thead\b[^>]*>(.*?)</thead>", table, re.S | re.I)
+        if not thead:
+            return table
+        heads = [
+            html.unescape(re.sub(r"<[^>]+>", "", h).strip())
+            for h in re.findall(r"<th\b[^>]*>(.*?)</th>", thead.group(1), re.S | re.I)
+        ]
+        tbody = re.search(r"<tbody\b[^>]*>.*?</tbody>", table, re.S | re.I)
+        if not tbody or not heads:
+            return table
+        def one_row(row_match: re.Match) -> str:
+            row = row_match.group(0)
+            index = [0]
+            def one_cell(cell_match: re.Match) -> str:
+                if "data-label=" in cell_match.group(0):
+                    return cell_match.group(0)
+                label = heads[index[0]] if index[0] < len(heads) else ""
+                index[0] += 1
+                return f'<td{cell_match.group(1)} data-label="{esc(label)}">'
+            return re.sub(r"<td\b([^>]*)>", one_cell, row, flags=re.I)
+        newer = re.sub(r"<tr\b.*?</tr>", one_row, tbody.group(0), flags=re.S | re.I)
+        return table.replace(tbody.group(0), newer, 1)
+    return re.sub(r"<table\b.*?</table>", one_table, body, flags=re.S | re.I)
 
 
 def fmt1(value: float) -> str:
@@ -109,6 +152,7 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
         f'<a href="{href}"{" aria-current=\"page\"" if current == key else ""}>{label}</a>'
         for href, label, key in links
     )
+    body = label_tables(body)
     path = "/" if current == "index.html" else "/" + current
     canonical = "https://murcia.pruebapublica.com" + path
     return f"""<!doctype html>
@@ -126,7 +170,14 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <meta property="og:title" content="{esc(title)} · Observatorio Público de la Región de Murcia">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{canonical}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{OG_IMAGE}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Observatorio Público de la Región de Murcia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{OG_IMAGE}">
+<meta name="twitter:image:alt" content="Observatorio Público de la Región de Murcia">
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -134,7 +185,7 @@ def layout(title: str, description: str, body: str, current: str = "") -> str:
 <header><div class="wrap"><a class="brand" href="index.html">murcia<span>·</span>público</a><nav aria-label="Navegación principal">{nav}</nav></div></header>
 <div class="wrap"><p class="small"><strong>Beta pública noindex</strong> · datos en revisión · sin conclusiones cerradas · observación descriptiva, sin atribución política.</p></div>
 <main id="contenido" class="wrap">{body}</main>
-<footer><div class="wrap">Beta pública noindex · datos en revisión · observación descriptiva, sin atribución política.</div></footer>
+<footer><div class="wrap">Beta pública noindex · datos en revisión · observación descriptiva, sin atribución política. · <a href="datos.html">Datos abiertos</a></div></footer>
 </body>
 </html>"""
 
@@ -357,10 +408,31 @@ def module_page(key: str, rows: list[dict]) -> str:
 <div class="table-wrap"><table><thead><tr><th>Año</th><th>Contratos</th><th>Importe</th><th>Proveedores</th><th>Principal adjudicatario</th><th>Cuota del primero</th><th>Fuente</th></tr></thead><tbody>{''.join(filas_contratos)}</tbody></table></div>
 <p class="small"><strong>Contexto, no indicador de bienestar.</strong> Contratación menor, no el total de contratación. 2023–2025 están completos; 2025 cerrado; 2026 no disponible. La cuota del principal adjudicatario es una alerta descriptiva, no una acusación.</p>'''
 
+    peer_block = ""
+    if key == "Protección social":
+        peer_names = list(SERIES["arope"]["peers"].keys())
+        names = ["Murcia"] + peer_names
+        def peer_value(metric: str, name: str):
+            if name == "Murcia":
+                return SERIES[metric]["murcia"].get("2025")
+            return SERIES[metric]["peers"].get(name, {}).get("2025")
+        def peer_fmt(metric: str, value):
+            if value is None:
+                return "—"
+            return fmt_int(value) + " €" if metric == "renta" else (fmt1(value) + (" %" if metric in ("arope", "carencia") else ""))
+        peer_rows = []
+        for name in names:
+            cells = "".join(f"<td>{esc(peer_fmt(m, peer_value(m, name)))}</td>" for m in ("arope", "carencia", "renta", "s80_s20"))
+            peer_rows.append(f"<tr><td><strong>{esc(name)}</strong></td>{cells}</tr>")
+        peer_block = f"""<h2>Comparación con CCAA comparables · 2025</h2>
+<div class="table-wrap"><table><thead><tr><th>Territorio</th><th>AROPE</th><th>Carencia material</th><th>Renta por persona</th><th>S80/S20</th></tr></thead><tbody>{''.join(peer_rows)}</tbody></table></div>
+<p class="small">Pares elegidos por tamaño y perfil de renta; misma tabla y definición. No es un ranking ni un índice de bienestar.</p>"""
+
     body = f"""
 <section class="hero"><p class="eyebrow">Módulo · {esc(label)}</p><h1>{esc(label)}</h1><p class="lead">{esc(desc)}</p></section>
 <div class="notice"><strong>Datos cuando hay fuente validada.</strong> No se muestran filas vacías ni indicadores en revisión: un hueco no se convierte en una cifra.</div>
 {cuentas_block}
+{peer_block}
 <p class="small"><strong>{len(table_rows)} de {len(items)} indicadores con dato validado.</strong></p>
 {f'<div class="table-wrap"><table><thead><tr><th>Indicador</th><th>Murcia (último)</th><th>España (último)</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody>{"".join(table_rows)}</tbody></table></div>' if table_rows else '<div class="notice"><strong>Sin datos validados todavía.</strong> No se publica una tabla vacía ni se rellena con estimaciones.</div>'}
 {f'<p class="small"><strong>{len(pending)} indicadores en revisión</strong> no se muestran hasta validar fuente, definición y comparabilidad.</p>' if pending else ''}
@@ -798,7 +870,7 @@ def municipios_page() -> str:
 <div class="notice"><strong>Un solo indicador.</strong> Este mapa no pinta pobreza, esperanza de vida ni abandono por municipio porque no tenemos esos datos con la misma definición. Se incorporarán solo si existe fuente municipal validada.</div>
 <div class="mapa-wrap"><div class="mapa" id="mapa">{svg}<div class="tooltip" id="tooltip"></div></div>
 <div class="card"><h2>Población 2025</h2><p>Total regional: <strong>{fmt_int(sum(r['pob_2025'] for r in rows))}</strong> habitantes en {len(rows)} municipios.</p><p class="small">El color representa población, no renta ni servicios. Los municipios pequeños no son “peores” por tener menos población.</p>{legend}<p class="small">Fuente: INE, Padrón municipal; explotación de datos de elecciones29n-osint. Límites: SpainLayers. Periodo: 2025.</p></div></div>
-<div class="municipios-table"><table id="tabla-municipios"><thead><tr><th>#</th><th>Municipio</th><th>Población 2025</th><th>Var. 2016–2025</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>
+<div class="municipios-table table-wrap"><table id="tabla-municipios"><thead><tr><th>#</th><th>Municipio</th><th>Población 2025</th><th>Var. 2016–2025</th></tr></thead><tbody>{''.join(body_rows)}</tbody></table></div>
 <h2>Crecen y decrecen</h2>
 <div class="growth-grid">
 <div class="growth-card"><h3>Crecimiento 2016–2025 · top 10</h3><div class="growth">{growth_svg(top_growth, "Variación relativa de población · %", "#0b5cad")}</div><p class="note"><strong>Villanueva del Río Segura</strong> supera el 60 %: pasa de <strong>2.560</strong> a <strong>4.111</strong> habitantes (<strong>+1.551</strong>). Es relevante, pero su base es pequeña: un porcentaje alto no equivale a un crecimiento absoluto alto.</p></div>
@@ -815,6 +887,79 @@ document.querySelectorAll('#mapa path[data-code]').forEach(p=>{{
 </script>
 """
     return layout("Territorio", "Mapa de población municipal de la Región de Murcia.", body, "municipios.html")
+
+
+def indicator_value(row: dict) -> dict:
+    key = OBS_MAP.get(row["id"])
+    obs = OBS.get("indicators", {}).get(key) if key else None
+    extra = EXTRA.get(key) if key else None
+    value = obs or extra
+    if not value:
+        return {}
+    return {
+        "anio": value.get("year") or (OBS.get("year") if obs else None),
+        "valor": value.get("murcia"),
+        "nacional": value.get("national"),
+        "unidad": value.get("unit") or row.get("unidad"),
+        "nota": value.get("note", ""),
+    }
+
+
+def write_exports(rows: list[dict]) -> None:
+    """Genera datos abiertos solo para indicadores validados."""
+    out = WEB / "datos"
+    out.mkdir(parents=True, exist_ok=True)
+    public = [r for r in rows if r.get("estado") == "validado"]
+    records = []
+    for row in public:
+        v = indicator_value(row)
+        records.append({
+            "id": row["id"],
+            "ambito": row["ambito"],
+            "indicador": row["indicador"],
+            "definicion": row["definicion"],
+            "fuente": row["fuente"],
+            "unidad": v.get("unidad") or row["unidad"],
+            "periodo": row["periodo"],
+            "anio": v.get("anio", ""),
+            "valor": v.get("valor", ""),
+            "nacional": v.get("nacional", ""),
+            "estado": row["estado"],
+            "source_url": row.get("source_url", ""),
+            "nota": v.get("nota", ""),
+        })
+    fields = ["id", "ambito", "indicador", "definicion", "fuente", "unidad", "periodo", "anio", "valor", "nacional", "estado", "source_url", "nota"]
+    with (out / "indicadores.csv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(records)
+    payload = {
+        "territory": "Región de Murcia",
+        "generated_at": dt.date.today().isoformat(),
+        "count": len(records),
+        "note": "Solo indicadores validados; consultar source_url y nota de cada indicador.",
+        "indicators": records,
+    }
+    (out / "indicadores.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for rec in records:
+        (out / f"{rec['id']}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        with (out / f"{rec['id']}.csv").open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            writer.writerow(rec)
+    rows_html = "".join(
+        f'<tr><td><code>{esc(r["id"])}</code></td><td>{esc(r["indicador"])}</td><td>{esc(r["unidad"])}</td>'
+        f'<td>{esc(str(r["anio"]))}</td><td>{esc(str(r["valor"]))}</td>'
+        f'<td><a href="datos/{esc(r["id"])}.csv">CSV</a> · <a href="datos/{esc(r["id"])}.json">JSON</a></td></tr>'
+        for r in records
+    )
+    body = f"""
+<section class="hero"><p class="eyebrow">Datos abiertos · beta</p><h1>Descargar los datos.</h1><p class="lead">Solo indicadores validados. Cada descarga conserva fuente, año, unidad y enlace de origen. Los indicadores en revisión no se exportan como datos.</p></section>
+<div class="notice"><strong>{len(records)} indicadores validados.</strong> Descarga completa: <a href="datos/indicadores.csv">CSV</a> · <a href="datos/indicadores.json">JSON</a>. Los ficheros individuales mantienen el mismo esquema.</div>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Indicador</th><th>Unidad</th><th>Año</th><th>Valor Murcia</th><th>Descarga</th></tr></thead><tbody>{rows_html}</tbody></table></div>
+<p class="small">Los valores son los publicados en la web; no se añaden estimaciones. Consulta <a href="fuentes.html">Fuentes</a> y <a href="metodo.html">Método</a>.</p>
+"""
+    (WEB / "datos.html").write_text(layout("Datos abiertos", "Descarga CSV y JSON de los indicadores validados de Murcia Público.", body, "datos.html"), encoding="utf-8")
 
 
 def main() -> int:
@@ -834,6 +979,9 @@ def main() -> int:
     (WEB / "metodo.html").write_text(method_page(), encoding="utf-8")
     (WEB / "fuentes.html").write_text(sources_page(), encoding="utf-8")
     (WEB / "correcciones.html").write_text(corrections_page(), encoding="utf-8")
+    if (ASSETS / "og-murcia.png").exists():
+        shutil.copy2(ASSETS / "og-murcia.png", WEB / "assets" / "og-murcia.png")
+    write_exports(rows)
     print(f"ok · {len(rows)} indicadores · {len(MODULES)} módulos · web/")
     return 0
 
