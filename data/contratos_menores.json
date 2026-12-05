@@ -27,7 +27,8 @@
     "top_importe": 484338.11,
     "top_cuota_pct": 1.0,
     "fuente": "https://datosabiertos.carm.es/odata/Hacienda/CONTRA_ContratosMenores_2025.csv",
-    "estado": "parcial"
+    "estado": "completo",
+    "nota": "Archivo 2025 con Q1-Q4; 20.987 contratos y 49.419.215,73 €. No se compara con 2026, que aún no existe."
   },
-  "nota": "Contratos menores, no el total de contratación. 2025 es parcial; no se compara como año cerrado."
+  "nota": "Contratos menores, no el total de contratación. 2025 está completo (Q1-Q4); no hay 2026 todavía."
 }

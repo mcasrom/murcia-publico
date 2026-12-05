@@ -297,7 +297,7 @@
       "nota": "Tabla 49146; 2025; renta neta media por hogar",
       "value_key": "renta_hogar",
       "value_file": "indicadores_extra.json",
-      "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/49145?nult=1",
+      "source_url": "https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/49146?nult=1",
       "value_year": 2025,
       "value_unit": "euros",
       "validation": "validado"
@@ -454,7 +454,7 @@
       "comparabilidad_ccaa": "Parcial",
       "serie_5a": "Por verificar",
       "estado": "candidato",
-      "nota": "El CSV localizado es de 2023; no es monitorización actual",
+      "nota": "CSV 2023-2025; 2025 completo; sin 2026 todavía",
       "value_key": null,
       "value_file": null,
       "source_url": null,

@@ -1,7 +1,7 @@
 {
   "year": 2025,
   "territory": "Región de Murcia",
-  "status": "interno; no publicado; 5 indicadores validados y 3 pendientes de fuente exacta",
+  "status": "interno; 7 datos 2025 validados; gasto por alumno y listas de espera pendientes; camas/médicos son de 2020",
   "proteccion_social": {
     "renta_neta_media_hogar_euros": 34155.0,
     "renta_media_hogar_con_alquiler_imputado_euros": 39441.0,
@@ -19,7 +19,7 @@
     "listas_espera_quirurgica_dias_media": null
   },
   "educacion": {
-    "abandono_escolar_temprano_18_24_porcentaje": 20.6,
+    "abandono_escolar_temprano_18_24_porcentaje": 20.58,
     "gasto_por_alumno_euros": null
   },
   "estado_por_dato": {
@@ -32,8 +32,8 @@
     "s80_s20": "validado INE 76846",
     "s80_s20_con_alquiler_imputado": "validado INE 76846; no usar mezclado",
     "esperanza_vida": "validado INE 67234",
-    "abandono_escolar_temprano": "pendiente de tabla EPA/MEFP exacta; 20,6 no confirmado en la página enlazada",
-    "camas": "pendiente de tabla CARM exacta; 3,10/2,08 no verificados",
+    "abandono_escolar_temprano": "validado MEFP/EPA 2025; 20,58 %; tabla por CCAA",
+    "camas": "validado CARM 2020 (3,10 total; 2,08 SMS); no es un dato de 2025",
     "listas_espera": "no se publica: sin descarga estable y sin tabla verificada"
   },
   "limits": [

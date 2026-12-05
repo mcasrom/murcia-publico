@@ -21,5 +21,5 @@ dependencia-ayuda-domicilio,Protección social,Servicio de ayuda a domicilio,Per
 dependencia-plazas,Protección social,Plazas residenciales,Plazas financiadas públicamente por población,IMSERSO / CARM,plazas,CARM,Anual,Sí,Por verificar,candidato,Incluir titularidad y plazas ocupadas
 cuentas-gasto-hab,Cuentas,Gasto público por habitante,Gasto no financiero consolidado por población,IGAE / CKAN,euros por habitante,CARM,Anual,Sí,Por verificar,candidato,Dimensión explicativa; no bienestar
 cuentas-peso-social,Cuentas,Peso del gasto social,Gasto social sobre total de gasto,IGAE / CKAN,%,CARM,Anual,Sí,Por verificar,candidato,Definir qué políticas entran
-contratos-menores,Cuentas,Contratos menores,Contratos por importe y adjudicatario,CKAN / CARM,importe y contratos,CARM,Anual,Parcial,Por verificar,candidato,El CSV localizado es de 2023; no es monitorización actual
+contratos-menores,Cuentas,Contratos menores,Contratos por importe y adjudicatario,CKAN / CARM,importe y contratos,CARM,Anual,Parcial,Por verificar,candidato,CSV 2023-2025; 2025 completo; sin 2026 todavía
 contratos-concentracion,Cuentas,Concentración de adjudicatarios,Porcentaje del importe en el principal adjudicatario,CKAN / CARM,%,CARM,Anual,Parcial,Por verificar,candidato,Indicador de alerta; no acusación
